@@ -1,0 +1,53 @@
+package de.thm.mni.boardloggd_frontend.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import de.thm.mni.boardloggd_frontend.domain.Game
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.Text
+import androidx.compose.foundation.border
+
+@Composable
+fun GameCard(
+    game: Game,
+    onClick: ()-> Unit,
+    modifier: Modifier = Modifier,
+    footer: @Composable ColumnScope.()-> Unit = {}
+) {
+    Column(modifier) {
+        GameCover(
+            game = game,
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(3f/4f)
+                .clickable(onClick = onClick)
+        )
+        footer()
+    }
+}
+
+@Composable
+fun GameCover(game: Game, modifier: Modifier = Modifier){
+    val shape = RoundedCornerShape(topStart = 60.dp, topEnd = 60.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
+    // Später: hier AsyncImage(model = game.coverUrl, ...) von Coil einbauen
+    Box(
+        modifier = modifier
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .border(1.dp, MaterialTheme.colorScheme.primary, shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(game.name, style = MaterialTheme.typography.titleMedium)
+    }
+}
