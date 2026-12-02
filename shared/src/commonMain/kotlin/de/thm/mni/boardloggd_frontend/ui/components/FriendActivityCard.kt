@@ -19,6 +19,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.thm.mni.boardloggd_frontend.domain.FriendActivity
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material3.Icon
 
 @Composable
 fun FriendActivityCard(
@@ -57,7 +60,15 @@ fun FriendActivityCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             StatItem("${activity.playerCount}P")
+            Icon(
+                imageVector = Icons.Filled.Favorite,
+                contentDescription = "Favorite"
+            )
             StatItem(formatDuration(activity.durationMinutes))
+            Icon(
+                imageVector = Icons.Filled.Favorite,
+                contentDescription = "Favorite"
+            )
             StatItem(activity.placement.ordinal())
         }
     }
