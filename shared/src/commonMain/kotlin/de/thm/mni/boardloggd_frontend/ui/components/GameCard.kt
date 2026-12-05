@@ -1,26 +1,26 @@
 package de.thm.mni.boardloggd_frontend.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import de.thm.mni.boardloggd_frontend.domain.Game
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Text
-import androidx.compose.foundation.border
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.dp
+import de.thm.mni.boardloggd_frontend.domain.Game
 
+private val ArchShape = RoundedCornerShape(topStart = 60.dp, topEnd = 60.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
 @Composable
 fun GameCard(
     game: Game,
@@ -41,16 +41,21 @@ fun GameCard(
 }
 
 @Composable
-fun GameCover(game: Game, modifier: Modifier = Modifier){
-    val shape = RoundedCornerShape(topStart = 60.dp, topEnd = 60.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
+fun GameCover(
+    game: Game,
+    modifier: Modifier = Modifier,
+    shape: Shape = ArchShape,
+    overlay: @Composable BoxScope.() -> Unit = {},
+    ){
     // Später: hier AsyncImage(model = game.coverUrl, ...) von Coil einbauen
     Box(
         modifier = modifier
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .border(1.dp, MaterialTheme.colorScheme.primary, shape),
+            .border(1.dp, MaterialTheme.colorScheme.onBackground, shape),
         contentAlignment = Alignment.Center,
     ) {
         Text(game.name, style = MaterialTheme.typography.titleMedium)
+        overlay()
     }
 }

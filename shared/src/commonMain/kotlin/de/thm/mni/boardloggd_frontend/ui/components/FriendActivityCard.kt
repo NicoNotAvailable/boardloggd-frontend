@@ -4,24 +4,28 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.thm.mni.boardloggd_frontend.domain.FriendActivity
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material3.Icon
 
 @Composable
 fun FriendActivityCard(
@@ -53,30 +57,41 @@ fun FriendActivityCard(
                 overflow = TextOverflow.Ellipsis
             )
         }
-        HorizontalDivider()
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.primary
+        )
         Row(
             modifier = Modifier
                 .fillMaxWidth().padding(top = 6.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            StatItem("${activity.playerCount}P")
-            Icon(
-                imageVector = Icons.Filled.Favorite,
-                contentDescription = "Favorite"
-            )
-            StatItem(formatDuration(activity.durationMinutes))
-            Icon(
-                imageVector = Icons.Filled.Favorite,
-                contentDescription = "Favorite"
-            )
-            StatItem(activity.placement.ordinal())
+            StatItem("${activity.playerCount}P", Icons.Outlined.Group)
+            StatItem(formatDuration(activity.durationMinutes), Icons.Outlined.Timer)
+            StatItem(activity.placement.ordinal(), Icons.Outlined.WorkspacePremium)
         }
     }
 }
 
 @Composable
-fun StatItem(text: String) {
-    Text(text, style = MaterialTheme.typography.labelMedium)
+fun StatItem(text: String, icon: ImageVector? = null) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(24.dp),
+            )
+        }
+        Text(
+            text = text,
+            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.labelMedium,
+        )
+    }
 }
 
 private fun formatDuration(minutes: Int) =
