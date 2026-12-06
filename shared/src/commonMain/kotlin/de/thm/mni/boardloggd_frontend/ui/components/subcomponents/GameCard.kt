@@ -1,4 +1,4 @@
-package de.thm.mni.boardloggd_frontend.ui.components
+package de.thm.mni.boardloggd_frontend.ui.components.subcomponents
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -31,10 +31,10 @@ fun GameCard(
     Column(modifier) {
         GameCover(
             game = game,
+            onClick = onClick,
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(3f/4f)
-                .clickable(onClick = onClick)
         )
         footer()
     }
@@ -45,6 +45,7 @@ fun GameCover(
     game: Game,
     modifier: Modifier = Modifier,
     shape: Shape = ArchShape,
+    onClick: (() -> Unit)? = null,
     overlay: @Composable BoxScope.() -> Unit = {},
     ){
     // Später: hier AsyncImage(model = game.coverUrl, ...) von Coil einbauen
@@ -52,7 +53,8 @@ fun GameCover(
         modifier = modifier
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .border(1.dp, MaterialTheme.colorScheme.onBackground, shape),
+            .border(1.dp, MaterialTheme.colorScheme.onBackground, shape)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
         Text(game.name, style = MaterialTheme.typography.titleMedium)

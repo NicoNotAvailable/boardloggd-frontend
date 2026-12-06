@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import de.thm.mni.boardloggd_frontend.domain.Game
+import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.GameCover
 
 @Composable
 fun MostPlayedCard(
@@ -26,13 +27,13 @@ fun MostPlayedCard(
 ) {
     GameCover(
         game = game,
+        onClick = onClick,
         shape = RoundedCornerShape(
             topStart = 60.dp, topEnd = 60.dp,
             bottomStart = 48.dp, bottomEnd = 48.dp,
         ),
         modifier = modifier
             .aspectRatio(3f / 4.5f)
-            .clickable(onClick = onClick),
     ) {
         Column(
             Modifier
