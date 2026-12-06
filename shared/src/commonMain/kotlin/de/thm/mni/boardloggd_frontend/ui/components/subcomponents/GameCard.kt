@@ -26,12 +26,14 @@ fun GameCard(
     game: Game,
     onClick: ()-> Unit,
     modifier: Modifier = Modifier,
+    coverShape: Shape = ArchShape,
     footer: @Composable ColumnScope.()-> Unit = {}
 ) {
     Column(modifier) {
         GameCover(
             game = game,
             onClick = onClick,
+            shape = coverShape,
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(3f/4f)
