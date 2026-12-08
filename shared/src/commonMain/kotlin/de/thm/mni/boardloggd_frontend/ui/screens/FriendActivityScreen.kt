@@ -20,8 +20,8 @@ import de.thm.mni.boardloggd_frontend.ui.components.FriendActivityCard
 @Composable
 fun FriendActivityScreen (
     activities: List<FriendActivity>,
-    onGameClick: (gameId: String) -> Unit,
-    onProfileClick: (friendId: String) -> Unit,
+    onGameClick: (gameId: Int) -> Unit,
+    onProfileClick: (friendId: Int) -> Unit,
 ) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),

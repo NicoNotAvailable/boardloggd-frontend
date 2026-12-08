@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -19,9 +23,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.thm.mni.boardloggd_frontend.domain.FriendActivity
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material3.Icon
+import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.GameCard
+import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.StatItem
 
 @Composable
 fun FriendActivityCard(
@@ -32,10 +35,10 @@ fun FriendActivityCard(
 ){
     GameCard(game = activity.game, onClick = onGameClick, modifier = Modifier) {
         Row(
-           modifier = Modifier
-               .fillMaxWidth()
-               .clickable(onClick = onProfileClick)
-               .padding(vertical = 6.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onProfileClick)
+                .padding(vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -53,30 +56,19 @@ fun FriendActivityCard(
                 overflow = TextOverflow.Ellipsis
             )
         }
-        HorizontalDivider()
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.primary
+        )
         Row(
             modifier = Modifier
                 .fillMaxWidth().padding(top = 6.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            StatItem("${activity.playerCount}P")
-            Icon(
-                imageVector = Icons.Filled.Favorite,
-                contentDescription = "Favorite"
-            )
-            StatItem(formatDuration(activity.durationMinutes))
-            Icon(
-                imageVector = Icons.Filled.Favorite,
-                contentDescription = "Favorite"
-            )
-            StatItem(activity.placement.ordinal())
+            StatItem("${activity.playerCount}P", Icons.Outlined.Group)
+            StatItem(formatDuration(activity.durationMinutes), Icons.Outlined.Timer)
+            StatItem(activity.placement.ordinal(), Icons.Outlined.WorkspacePremium)
         }
     }
-}
-
-@Composable
-fun StatItem(text: String) {
-    Text(text, style = MaterialTheme.typography.labelMedium)
 }
 
 private fun formatDuration(minutes: Int) =

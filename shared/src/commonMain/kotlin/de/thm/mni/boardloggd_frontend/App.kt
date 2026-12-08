@@ -13,6 +13,7 @@ import de.thm.mni.boardloggd_frontend.di.appModule
 import de.thm.mni.boardloggd_frontend.ui.screens.FriendActivityScreen
 import de.thm.mni.boardloggd_frontend.ui.screens.GameDetailScreen
 import de.thm.mni.boardloggd_frontend.ui.themes.BoardLoggdTheme
+import de.thm.mni.boardloggd_frontend.ui.screens.CardGalleryScreen
 import org.koin.compose.KoinApplication
 
 @Composable
@@ -23,7 +24,8 @@ fun App() {
             Surface(Modifier.fillMaxSize()) {
                 val navController = rememberNavController()
 
-                NavHost(navController = navController, startDestination = "feed") {
+                NavHost(navController = navController, startDestination = "gallery") {
+                    composable("gallery") { CardGalleryScreen() }
                     composable ("feed") {
                         FriendActivityScreen(
                             activities = sampleActivities,
