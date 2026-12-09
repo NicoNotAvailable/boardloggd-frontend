@@ -24,11 +24,15 @@ import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.GameCard
 import de.thm.mni.boardloggd_frontend.ui.components.ListedGameCard
 import de.thm.mni.boardloggd_frontend.ui.components.MostPlayedCard
 import androidx.compose.foundation.lazy.grid.items
-import de.thm.mni.boardloggd_frontend.ui.components.PrimaryButton
-import de.thm.mni.boardloggd_frontend.ui.components.SecondaryButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import de.thm.mni.boardloggd_frontend.ui.components.SearchField
 
 @Composable
-fun TestGalleryScreen() {
+fun CardGalleryScreen() {
+    var query by remember { mutableStateOf("") }
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
         contentPadding = PaddingValues(16.dp),
@@ -76,21 +80,14 @@ fun TestGalleryScreen() {
         }
 
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                PrimaryButton(label = "OK", onClick = { })
-                PrimaryButton(label = "Speichern", onClick = { })
-                PrimaryButton(label = "Ein langer Beschriftungstext", onClick = { })
-            }
+            Text("SearchField", style = MaterialTheme.typography.labelSmall)
         }
-
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SecondaryButton(label = "OK", onClick = { })
-                SecondaryButton(label = "Speichern", onClick = { })
-                SecondaryButton(label = "Ein langer Beschriftungstext", onClick = { })
-            }
+            SearchField(
+                value = query,
+                onValueChange = { query = it },
+                onSearch = { },
+            )
         }
-
-
     }
 }
