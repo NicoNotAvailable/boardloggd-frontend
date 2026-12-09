@@ -33,7 +33,7 @@ import org.koin.compose.KoinApplication
 @Composable
 @Preview
 fun App() {
-    KoinApplication(application = {modules(appModule)}) {
+    KoinApplication(application = { modules(appModule) }) {
         BoardLoggdTheme {
             Box(
                 modifier = Modifier
@@ -48,18 +48,8 @@ fun App() {
                 )
                 val navController = rememberNavController()
 
-                NavHost(navController = navController, startDestination = "gallery") {
-                    composable("gallery") { CardGalleryScreen() }
-                    composable ("feed") {
-                        FriendActivityScreen(
-                            activities = sampleActivities,
-                            onGameClick = {navController.navigate("detail")},
-                            onProfileClick = {},
-                        )
-                    }
-                    composable("detail") {
-                        GameDetailScreen(onBack = {navController.popBackStack()})
-                Scaffold (
+
+                Scaffold(
                     containerColor = Color.Transparent,
                     contentColor = MaterialTheme.colorScheme.onSurface,
                     bottomBar = {
@@ -67,19 +57,18 @@ fun App() {
                             onIconClick = { handleNavigation(it) },
                         )
                     }
-                ) {
-                    innerPadding ->
+                ) { innerPadding ->
                     NavHost(navController = navController, startDestination = "gallery") {
                         composable("gallery") { CardGalleryScreen() }
-                        composable ("feed") {
+                        composable("feed") {
                             FriendActivityScreen(
                                 activities = sampleActivities,
-                                onGameClick = {navController.navigate("detail")},
+                                onGameClick = { navController.navigate("detail") },
                                 onProfileClick = {},
                             )
                         }
                         composable("detail") {
-                            GameDetailScreen(onBack = {navController.popBackStack()})
+                            GameDetailScreen(onBack = { navController.popBackStack() })
                         }
                     }
                 }
@@ -87,7 +76,6 @@ fun App() {
         }
     }
 }
-
 
 
 fun handleNavigation(tab: String) {
