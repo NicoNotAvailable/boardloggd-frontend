@@ -53,7 +53,10 @@ fun rememberBoardLoggdTypography(): Typography {
         bodyLarge = defaultTypography.bodyLarge.copy(fontFamily = textFont),
         bodyMedium = defaultTypography.bodyMedium.copy(fontFamily = textFont),
         bodySmall = defaultTypography.bodySmall.copy(fontFamily = textFont),
-        labelLarge = defaultTypography.labelLarge.copy(fontFamily = textFont),
+        labelLarge = defaultTypography.labelLarge.copy(
+            fontFamily = highlightFont,
+            fontWeight = FontWeight.Normal,
+        ),
         labelMedium = defaultTypography.labelMedium.copy(fontFamily = textFont),
         labelSmall = defaultTypography.labelSmall.copy(fontFamily = textFont),
     )

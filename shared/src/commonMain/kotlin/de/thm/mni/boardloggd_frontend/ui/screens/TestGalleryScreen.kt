@@ -24,9 +24,11 @@ import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.GameCard
 import de.thm.mni.boardloggd_frontend.ui.components.ListedGameCard
 import de.thm.mni.boardloggd_frontend.ui.components.MostPlayedCard
 import androidx.compose.foundation.lazy.grid.items
+import de.thm.mni.boardloggd_frontend.ui.components.PrimaryButton
+import de.thm.mni.boardloggd_frontend.ui.components.SecondaryButton
 
 @Composable
-fun CardGalleryScreen() {
+fun TestGalleryScreen() {
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
         contentPadding = PaddingValues(16.dp),
@@ -72,5 +74,23 @@ fun CardGalleryScreen() {
         items(sampleGames, key = { "listed_${it.id}" }) { game ->
             ListedGameCard(game = game, onGameClick = { })
         }
+
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                PrimaryButton(label = "OK", onClick = { })
+                PrimaryButton(label = "Speichern", onClick = { })
+                PrimaryButton(label = "Ein langer Beschriftungstext", onClick = { })
+            }
+        }
+
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SecondaryButton(label = "OK", onClick = { })
+                SecondaryButton(label = "Speichern", onClick = { })
+                SecondaryButton(label = "Ein langer Beschriftungstext", onClick = { })
+            }
+        }
+
+
     }
 }
