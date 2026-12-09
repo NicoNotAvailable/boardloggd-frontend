@@ -12,7 +12,7 @@ import de.thm.mni.boardloggd_frontend.data.sampleActivities
 import de.thm.mni.boardloggd_frontend.di.appModule
 import de.thm.mni.boardloggd_frontend.ui.screens.FriendActivityScreen
 import de.thm.mni.boardloggd_frontend.ui.screens.GameDetailScreen
-import de.thm.mni.boardloggd_frontend.ui.screens.TestGalleryScreen
+import de.thm.mni.boardloggd_frontend.ui.screens.CardGalleryScreen
 import de.thm.mni.boardloggd_frontend.ui.themes.BoardLoggdTheme
 import org.koin.compose.KoinApplication
 import androidx.compose.foundation.Image
@@ -59,7 +59,7 @@ fun App() {
                     }
                 ) { innerPadding ->
                     NavHost(navController = navController, startDestination = "gallery") {
-                        composable("gallery") { TestGalleryScreen() }
+                        composable("gallery") { CardGalleryScreen() }
                         composable("feed") {
                             FriendActivityScreen(
                                 activities = sampleActivities,
