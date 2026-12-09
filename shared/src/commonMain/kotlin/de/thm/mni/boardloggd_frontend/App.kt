@@ -13,6 +13,7 @@ import de.thm.mni.boardloggd_frontend.di.appModule
 import de.thm.mni.boardloggd_frontend.ui.screens.FriendActivityScreen
 import de.thm.mni.boardloggd_frontend.ui.screens.GameDetailScreen
 import de.thm.mni.boardloggd_frontend.ui.themes.BoardLoggdTheme
+import de.thm.mni.boardloggd_frontend.ui.screens.CardGalleryScreen
 import org.koin.compose.KoinApplication
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -46,6 +47,18 @@ fun App() {
                     modifier = Modifier.matchParentSize()
                 )
                 val navController = rememberNavController()
+
+                NavHost(navController = navController, startDestination = "gallery") {
+                    composable("gallery") { CardGalleryScreen() }
+                    composable ("feed") {
+                        FriendActivityScreen(
+                            activities = sampleActivities,
+                            onGameClick = {navController.navigate("detail")},
+                            onProfileClick = {},
+                        )
+                    }
+                    composable("detail") {
+                        GameDetailScreen(onBack = {navController.popBackStack()})
                 Scaffold (
                     containerColor = Color.Transparent,
                     contentColor = MaterialTheme.colorScheme.onSurface,
@@ -56,22 +69,17 @@ fun App() {
                     }
                 ) {
                     innerPadding ->
-                    NavHost(
-                        navController = navController,
-                        startDestination = "feed",
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(innerPadding)
-                    ) {
-                        composable("feed") {
+                    NavHost(navController = navController, startDestination = "gallery") {
+                        composable("gallery") { CardGalleryScreen() }
+                        composable ("feed") {
                             FriendActivityScreen(
                                 activities = sampleActivities,
-                                onGameClick = { navController.navigate("detail") },
+                                onGameClick = {navController.navigate("detail")},
                                 onProfileClick = {},
                             )
                         }
                         composable("detail") {
-                            GameDetailScreen(onBack = { navController.popBackStack() })
+                            GameDetailScreen(onBack = {navController.popBackStack()})
                         }
                     }
                 }
