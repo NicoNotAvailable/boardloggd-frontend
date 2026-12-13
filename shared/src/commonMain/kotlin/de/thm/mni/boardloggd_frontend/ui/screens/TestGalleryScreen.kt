@@ -28,14 +28,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import de.thm.mni.boardloggd_frontend.ui.components.Input
 import de.thm.mni.boardloggd_frontend.ui.components.SearchField
 
 @Composable
 fun CardGalleryScreen() {
-    var query by remember { mutableStateOf("") }
+    var firstName by remember { mutableStateOf("") }
+    var lastName by remember { mutableStateOf("") }
+    var searchQuery by remember { mutableStateOf("") }
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
-        contentPadding = PaddingValues(start = 40.dp, end = 40.dp, top = 8.dp, bottom = 16.dp),
+        contentPadding = PaddingValues(start = 40.dp, end = 40.dp, top = 8.dp, bottom = 48.dp),
         horizontalArrangement = Arrangement.spacedBy(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier.fillMaxSize(),
@@ -84,9 +87,23 @@ fun CardGalleryScreen() {
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             SearchField(
-                value = query,
-                onValueChange = { query = it },
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
                 onSearch = { },
+            )
+        }
+        item {
+            Input(
+                value = firstName,
+                placeholder = "First Name",
+                onValueChange = { firstName = it },
+            )
+        }
+        item {
+            Input(
+                value = lastName,
+                placeholder = "Last Name",
+                onValueChange = { lastName = it },
             )
         }
     }
