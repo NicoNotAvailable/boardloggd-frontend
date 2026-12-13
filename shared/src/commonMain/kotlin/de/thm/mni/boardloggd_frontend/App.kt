@@ -17,24 +17,53 @@ import de.thm.mni.boardloggd_frontend.ui.themes.BoardLoggdTheme
 import org.koin.compose.KoinApplication
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Inbox
+import androidx.compose.material.icons.outlined.LocalFireDepartment
+import androidx.compose.material.icons.outlined.Portrait
+import androidx.compose.material3.Card
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import androidx.navigation.compose.currentBackStackEntryAsState
 import boardloggd_frontend.shared.generated.resources.Res
 import boardloggd_frontend.shared.generated.resources.bg_board
+import de.thm.mni.boardloggd_frontend.navigation.Routes
 import de.thm.mni.boardloggd_frontend.ui.components.Footer
+import de.thm.mni.boardloggd_frontend.ui.components.FrontPageItem
+import de.thm.mni.boardloggd_frontend.ui.components.FrontPageNav
+import kotlinx.coroutines.selects.select
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.KoinApplication
+
+
+val frontPageItems = listOf(
+    FrontPageItem(Routes.FEED, Icons.Outlined.Portrait, "Freunde-Aktivität"),
+    FrontPageItem(Routes.NEW_GAMES, Icons.Outlined.Inbox, "Neue Spiele"),
+    FrontPageItem(Routes.TRENDING, Icons.Outlined.LocalFireDepartment, "Trends"),
+)
+val routesWithoutFrontPageNav = setOf(Routes.DETAIL)
 
 @Composable
 @Preview
 fun App() {
     KoinApplication(application = { modules(appModule) }) {
         BoardLoggdTheme {
+            val navController = rememberNavController()
+            val backStackEntry by navController.currentBackStackEntryAsState()
+            val currentRoute = backStackEntry?.destination?.route
+
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -46,34 +75,71 @@ fun App() {
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.matchParentSize()
                 )
-                val navController = rememberNavController()
-
 
                 Scaffold(
                     containerColor = Color.Transparent,
                     contentColor = MaterialTheme.colorScheme.onSurface,
                     bottomBar = {
                         Footer(
-                            onIconClick = { handleNavigation(it) },
+                            onIconClick = { route ->
+                                navController.navigate(route) {
+                                    popUpTo(Routes.GALLERY) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
                         )
                     }
                 ) { innerPadding ->
-                    NavHost(navController = navController, startDestination = "gallery") {
-                        composable("gallery") { CardGalleryScreen() }
-                        composable("feed") {
-                            FriendActivityScreen(
-                                activities = sampleActivities,
-                                onGameClick = { navController.navigate("detail") },
-                                onProfileClick = {},
-                            )
+                    Box(Modifier.fillMaxSize().padding(innerPadding)) {
+                        NavHost(
+                            navController = navController,
+                            startDestination = Routes.GALLERY,
+                        ) {
+                            composable(Routes.GALLERY) {
+                                CardGalleryScreen()
+                            }
+                            composable(Routes.FEED) {
+                                FriendActivityScreen(
+                                    activities = sampleActivities,
+                                    onGameClick = { navController.navigate(Routes.DETAIL) },
+                                    onProfileClick = {},
+                                )
+                            }
+                            composable(Routes.DETAIL) {
+                                GameDetailScreen(onBack = { navController.popBackStack() })
+                            }
+                            composable(Routes.NEW_GAMES) { PlaceholderScreen("Neue Spiele") }
+                            composable(Routes.TRENDING) { PlaceholderScreen("Trends") }
                         }
-                        composable("detail") {
-                            GameDetailScreen(onBack = { navController.popBackStack() })
+
+                        if (currentRoute !in routesWithoutFrontPageNav) {
+                            FrontPageNav(
+                                items = frontPageItems,
+                                selectedRoute = currentRoute,
+                                onSelect = { route ->
+                                    navController.navigate(route) {
+                                        popUpTo(Routes.GALLERY) { saveState = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                },
+                                modifier = Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .padding(end = 10.dp, bottom = 96.dp)
+                            )
                         }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun PlaceholderScreen(title: String) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(title)
     }
 }
 

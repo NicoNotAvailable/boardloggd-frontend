@@ -1,0 +1,9 @@
+package de.thm.mni.boardloggd_frontend.navigation
+
+object Routes {
+    const val FEED = "feed"
+    const val NEW_GAMES = "new_games"
+    const val TRENDING = "trending"
+    const val DETAIL = "detail"
+    const val GALLERY = "gallery"
+}

@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 
 @Composable
 fun GameDetailScreen(onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize().safeContentPadding()) {
+    Column(Modifier.fillMaxSize()) {
         Text("Spieldetail")
         Button(onClick = onBack) { Text("Zurück") }
     }
