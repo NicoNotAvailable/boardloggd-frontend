@@ -17,3 +17,5 @@ captures
 !*.xcworkspace/contents.xcworkspacedata
 **/xcshareddata/WorkspaceSettings.xcsettings
 node_modules/
+
+/shared/src/commonMain/kotlin/de/thm/mni/boardloggd_frontend/api/Config.kt

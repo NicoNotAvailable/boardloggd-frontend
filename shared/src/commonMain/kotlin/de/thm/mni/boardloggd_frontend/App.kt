@@ -46,7 +46,9 @@ import de.thm.mni.boardloggd_frontend.ui.components.FrontPageNav
 import kotlinx.coroutines.selects.select
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.KoinApplication
-
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import de.thm.mni.boardloggd_frontend.api.ApiService
 
 val frontPageItems = listOf(
     FrontPageItem(Routes.FEED, Icons.Outlined.Portrait, "Freunde-Aktivität"),
@@ -58,6 +60,8 @@ val routesWithoutFrontPageNav = setOf(Routes.DETAIL)
 @Composable
 @Preview
 fun App() {
+    val api = remember { ApiService() }
+    var text by remember { mutableStateOf("Loading...") }
     KoinApplication(application = { modules(appModule) }) {
         BoardLoggdTheme {
             val navController = rememberNavController()
@@ -91,6 +95,15 @@ fun App() {
                         )
                     }
                 ) { innerPadding ->
+                    LaunchedEffect(Unit) {
+                        text = try {
+                            api.hello()
+                        } catch (e: Exception) {
+                            "Error: ${e.message}"
+                        }
+                    }
+
+                    Text(text)
                     Box(Modifier.fillMaxSize().padding(innerPadding)) {
                         NavHost(
                             navController = navController,
