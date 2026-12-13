@@ -28,11 +28,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import de.thm.mni.boardloggd_frontend.ui.components.CollectionCard
 import de.thm.mni.boardloggd_frontend.ui.components.Input
 import de.thm.mni.boardloggd_frontend.ui.components.SearchField
 
 @Composable
-fun CardGalleryScreen() {
+fun TestGalleryScreen() {
     var firstName by remember { mutableStateOf("") }
     var lastName by remember { mutableStateOf("") }
     var searchQuery by remember { mutableStateOf("") }
@@ -105,6 +106,15 @@ fun CardGalleryScreen() {
                 placeholder = "Last Name",
                 onValueChange = { lastName = it },
             )
+        }
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Text("CollectionCard", style = MaterialTheme.typography.labelSmall)
+        }
+        item {
+            CollectionCard(name = "Gauner Collection", onClick = { })
+        }
+        item {
+            CollectionCard(name = "Favoriten", onClick = { })
         }
     }
 }
