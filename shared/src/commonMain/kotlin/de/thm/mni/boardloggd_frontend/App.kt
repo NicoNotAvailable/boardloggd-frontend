@@ -12,7 +12,7 @@ import de.thm.mni.boardloggd_frontend.data.sampleActivities
 import de.thm.mni.boardloggd_frontend.di.appModule
 import de.thm.mni.boardloggd_frontend.ui.screens.FriendActivityScreen
 import de.thm.mni.boardloggd_frontend.ui.screens.GameDetailScreen
-import de.thm.mni.boardloggd_frontend.ui.screens.CardGalleryScreen
+import de.thm.mni.boardloggd_frontend.ui.screens.TestGalleryScreen
 import de.thm.mni.boardloggd_frontend.ui.themes.BoardLoggdTheme
 import org.koin.compose.KoinApplication
 import androidx.compose.foundation.Image
@@ -110,7 +110,7 @@ fun App() {
                             startDestination = Routes.GALLERY,
                         ) {
                             composable(Routes.GALLERY) {
-                                CardGalleryScreen()
+                                TestGalleryScreen()
                             }
                             composable(Routes.FEED) {
                                 FriendActivityScreen(
