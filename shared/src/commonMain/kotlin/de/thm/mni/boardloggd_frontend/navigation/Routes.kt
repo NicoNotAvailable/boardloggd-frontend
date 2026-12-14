@@ -6,4 +6,7 @@ object Routes {
     const val TRENDING = "trending"
     const val DETAIL = "detail"
     const val GALLERY = "gallery"
+    const val PROFILE = "profile"
+    const val LOGIN = "login"
+    const val REGISTER = "register"
 }

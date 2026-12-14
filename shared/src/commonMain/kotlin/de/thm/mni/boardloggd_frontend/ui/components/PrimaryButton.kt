@@ -18,8 +18,10 @@ fun PrimaryButton (
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     label: String,
+    enabled: Boolean
     ) {
     Button(
+        enabled = enabled,
         onClick = onClick,
         shape = RoundedCornerShape(40.dp),
         contentPadding = PaddingValues(horizontal = 26.dp, vertical = 16.dp),

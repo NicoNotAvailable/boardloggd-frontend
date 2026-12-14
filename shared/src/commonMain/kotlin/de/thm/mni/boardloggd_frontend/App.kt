@@ -49,6 +49,10 @@ import org.koin.compose.KoinApplication
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import de.thm.mni.boardloggd_frontend.api.ApiService
+import de.thm.mni.boardloggd_frontend.api.AuthState
+import de.thm.mni.boardloggd_frontend.ui.screens.LoginScreen
+import de.thm.mni.boardloggd_frontend.ui.screens.ProfileScreen
+import de.thm.mni.boardloggd_frontend.ui.screens.RegisterScreen
 
 val frontPageItems = listOf(
     FrontPageItem(Routes.FEED, Icons.Outlined.Portrait, "Freunde-Aktivität"),
@@ -61,7 +65,9 @@ val routesWithoutFrontPageNav = setOf(Routes.DETAIL)
 @Preview
 fun App() {
     val api = remember { ApiService() }
-    var text by remember { mutableStateOf("Loading...") }
+    val auth = remember { AuthState(api) }
+    LaunchedEffect(Unit) { auth.restoreSession() }
+
     KoinApplication(application = { modules(appModule) }) {
         BoardLoggdTheme {
             val navController = rememberNavController()
@@ -86,7 +92,8 @@ fun App() {
                     bottomBar = {
                         Footer(
                             onIconClick = { route ->
-                                navController.navigate(route) {
+                                val target = if (route == Routes.PROFILE && !auth.isLoggedIn) Routes.LOGIN else route
+                                navController.navigate(target) {
                                     popUpTo(Routes.GALLERY) { saveState = true }
                                     launchSingleTop = true
                                     restoreState = true
@@ -95,15 +102,6 @@ fun App() {
                         )
                     }
                 ) { innerPadding ->
-                    LaunchedEffect(Unit) {
-                        text = try {
-                            api.hello()
-                        } catch (e: Exception) {
-                            "Error: ${e.message}"
-                        }
-                    }
-
-                    Text(text)
                     Box(Modifier.fillMaxSize().padding(innerPadding)) {
                         NavHost(
                             navController = navController,
@@ -124,6 +122,29 @@ fun App() {
                             }
                             composable(Routes.NEW_GAMES) { PlaceholderScreen("Neue Spiele") }
                             composable(Routes.TRENDING) { PlaceholderScreen("Trends") }
+                            composable(Routes.LOGIN) {
+                                LoginScreen(
+                                    auth,
+                                    onLoggedIn = {
+                                        navController.navigate(Routes.PROFILE) { popUpTo(Routes.LOGIN) { inclusive = true } }
+                                    },
+                                    onGoToRegister = { navController.navigate(Routes.REGISTER) },
+                                )
+                            }
+                            composable(Routes.REGISTER) {
+                                RegisterScreen(
+                                    auth,
+                                    onRegistered = {
+                                        navController.navigate(Routes.PROFILE) { popUpTo(Routes.LOGIN) { inclusive = true } }
+                                    },
+                                    onGoToLogin = { navController.popBackStack() },
+                                )
+                            }
+                            composable(Routes.PROFILE) {
+                                ProfileScreen(auth, onLoggedOut = {
+                                    navController.navigate(Routes.LOGIN) { popUpTo(Routes.PROFILE) { inclusive = true } }
+                                })
+                            }
                         }
 
                         if (currentRoute !in routesWithoutFrontPageNav) {
