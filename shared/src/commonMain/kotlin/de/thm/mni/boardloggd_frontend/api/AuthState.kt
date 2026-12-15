@@ -3,6 +3,7 @@ package de.thm.mni.boardloggd_frontend.api
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import de.thm.mni.boardloggd_frontend.domain.Game
 import io.ktor.client.plugins.ResponseException
 import io.ktor.client.statement.bodyAsText
 import kotlinx.serialization.json.Json
@@ -47,6 +48,10 @@ class AuthState(private val api: ApiService) {
 
     suspend fun fetchOwnProfile(): UserGetData {
         return api.getOwnProfile()
+    }
+
+    suspend fun fetchFavGames(): List<Game> {
+        return emptyList() //todo
     }
 }
 
