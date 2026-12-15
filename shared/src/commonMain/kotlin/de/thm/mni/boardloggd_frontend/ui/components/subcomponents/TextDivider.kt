@@ -18,7 +18,7 @@ fun TextDivider(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.onSurface,
-    thickness: Dp = 8.dp,
+    thickness: Dp = 2.dp,
     textPadding: Dp = 16.dp
 ) {
     Row(

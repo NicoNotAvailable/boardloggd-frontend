@@ -22,18 +22,18 @@ import androidx.compose.ui.unit.dp
 fun GenreBubble(
     text: String,
     modifier: Modifier = Modifier,
+    inverted: Boolean = false,
 ) {
     val shape = RoundedCornerShape(25.dp)
     Column(
         modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp)
+            .padding(4.dp)
             .background(MaterialTheme.colorScheme.surface.copy( alpha = 0.5f), shape)
             .border(2.dp, MaterialTheme.colorScheme.onSurface, shape),
     ) {
         Text(
             text = text,
-            modifier = Modifier.padding(horizontal = 12.dp),
+            modifier = Modifier.padding(14.dp),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurface)
     }

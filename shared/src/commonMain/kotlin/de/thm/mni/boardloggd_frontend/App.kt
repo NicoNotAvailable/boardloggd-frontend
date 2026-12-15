@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.LocalFireDepartment
+import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.Portrait
 import androidx.compose.material3.Card
 import androidx.compose.material3.LocalContentColor
@@ -53,13 +54,23 @@ import de.thm.mni.boardloggd_frontend.api.AuthState
 import de.thm.mni.boardloggd_frontend.ui.screens.LoginScreen
 import de.thm.mni.boardloggd_frontend.ui.screens.ProfileScreen
 import de.thm.mni.boardloggd_frontend.ui.screens.RegisterScreen
+import kotlin.collections.listOf
 
 val frontPageItems = listOf(
     FrontPageItem(Routes.FEED, Icons.Outlined.Portrait, "Freunde-Aktivität"),
     FrontPageItem(Routes.NEW_GAMES, Icons.Outlined.Inbox, "Neue Spiele"),
     FrontPageItem(Routes.TRENDING, Icons.Outlined.LocalFireDepartment, "Trends"),
 )
-val routesWithoutFrontPageNav = setOf(Routes.DETAIL)
+
+val  profileNavItems = listOf(
+    FrontPageItem(Routes.EDITUSER, Icons.Outlined.ManageAccounts, "Edit Profile"),
+)
+
+private fun navItemsFor(route: String?): List<FrontPageItem> = when (route) {
+    Routes.GALLERY, Routes.FEED, Routes.NEW_GAMES, Routes.TRENDING -> frontPageItems
+    Routes.PROFILE -> profileNavItems
+    else -> emptyList()
+}
 
 @Composable
 @Preview
@@ -146,16 +157,21 @@ fun App() {
                                 })
                             }
                         }
+                        val navItems = navItemsFor(currentRoute)
 
-                        if (currentRoute !in routesWithoutFrontPageNav) {
+                        if (navItems.isNotEmpty()) {
                             FrontPageNav(
-                                items = frontPageItems,
+                                items = navItems,
                                 selectedRoute = currentRoute,
                                 onSelect = { route ->
-                                    navController.navigate(route) {
-                                        popUpTo(Routes.GALLERY) { saveState = true }
-                                        launchSingleTop = true
-                                        restoreState = true
+                                    if (route == Routes.EDITUSER) {
+                                        navController.navigate(route)
+                                    } else {
+                                        navController.navigate(route) {
+                                            popUpTo(Routes.GALLERY) { saveState = true }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
                                     }
                                 },
                                 modifier = Modifier

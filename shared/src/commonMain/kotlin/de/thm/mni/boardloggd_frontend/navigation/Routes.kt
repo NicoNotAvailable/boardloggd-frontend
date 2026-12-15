@@ -9,4 +9,5 @@ object Routes {
     const val PROFILE = "profile"
     const val LOGIN = "login"
     const val REGISTER = "register"
+    const val EDITUSER = "edit_user"
 }
