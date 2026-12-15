@@ -50,6 +50,26 @@ class AuthState(private val api: ApiService) {
         return api.getOwnProfile()
     }
 
+    suspend fun fetchOwnEditData(): UserEditData {
+        return api.getEditData()
+    }
+
+    suspend fun editUserData(request: EditUserData) {
+        api.editProfileData(request)
+    }
+
+    suspend fun uploadProfilePicture(
+        fileBytes: ByteArray,
+        fileName: String,
+        mimeType: String
+    ) {
+        api.uploadProfilePicture(fileBytes, fileName, mimeType)
+    }
+
+    suspend fun changePassword(request: ChangePasswordRequest) {
+        api.changePassword(request)
+    }
+
     suspend fun fetchFavGames(): List<Game> {
         return emptyList() //todo
     }

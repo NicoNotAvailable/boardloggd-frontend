@@ -20,6 +20,13 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.http.HttpHeaders
 import io.ktor.http.setCookie
 import io.ktor.client.request.header
+import io.ktor.client.request.forms.MultiPartFormDataContent
+import io.ktor.client.request.forms.formData
+import io.ktor.http.Headers
+import io.ktor.http.contentType
+import io.ktor.client.request.forms.submitFormWithBinaryData
+import io.ktor.client.request.forms.formData
+import io.ktor.client.request.forms.append
 
 
 class ApiService(private val tokenStorage: TokenStorage = TokenStorage()) {
@@ -67,18 +74,72 @@ class ApiService(private val tokenStorage: TokenStorage = TokenStorage()) {
     }
 
     suspend fun getOwnProfile(): UserGetData {
-        val token = accessToken ?:throw IllegalStateException("User is not logged in")
+        val token = accessToken ?: throw IllegalStateException("User is not logged in")
         return client.get("$baseUrl/user/ownProfile") {
             contentType(ContentType.Application.Json)
             bearerAuth(token)
         }.body()
     }
 
+    suspend fun getEditData(): UserEditData {
+        val token = accessToken ?: throw IllegalStateException("User is not logged in")
+        return client.get("$baseUrl/user/updateData") {
+            contentType(ContentType.Application.Json)
+            bearerAuth(token)
+        }.body()
+    }
+
+    suspend fun uploadProfilePicture(
+        fileBytes: ByteArray,
+        fileName: String,
+        mimeType: String
+    ) {
+        val token = accessToken
+            ?: throw IllegalStateException("User is not logged in")
+
+        client.submitFormWithBinaryData(
+            url = "$baseUrl/user/profilePicture",
+            formData = formData {
+                append(
+                    "file",
+                    fileBytes,
+                    Headers.build {
+                        append(HttpHeaders.ContentType, mimeType)
+                        append(
+                            HttpHeaders.ContentDisposition,
+                            "filename=\"$fileName\""
+                        )
+                    }
+                )
+            }
+        ) {
+            bearerAuth(token)
+        }
+    }
+
+    suspend fun editProfileData(data: EditUserData) {
+        val token = accessToken ?: throw IllegalStateException("User is not logged in")
+        client.patch("$baseUrl/user/profile") {
+            contentType(ContentType.Application.Json)
+            bearerAuth(token)
+            setBody(data)
+        }
+    }
+
+    suspend fun changePassword(data: ChangePasswordRequest) {
+        val token = accessToken ?: throw IllegalStateException("User is not logged in")
+        client.patch("$baseUrl/user/password") {
+            contentType(ContentType.Application.Json)
+            bearerAuth(token)
+            setBody(data)
+        }
+    }
 
     fun clearSession() {
         accessToken = null
         tokenStorage.refreshToken = null
     }
+
     private suspend fun saveSession(response: HttpResponse) {
         accessToken = response.body<AccessTokenResponse>().accessToken
         response.setCookie()
@@ -88,7 +149,8 @@ class ApiService(private val tokenStorage: TokenStorage = TokenStorage()) {
 }
 
 // we should split this probably soon
-@Serializable data class UserGetData(
+@Serializable
+data class UserGetData(
     val id: String,
     val isUser: Boolean,
     val firstName: String,
@@ -96,6 +158,27 @@ class ApiService(private val tokenStorage: TokenStorage = TokenStorage()) {
     val profilePicture: String? = null,
     val profileText: String? = null,
 )
+
+@Serializable
+data class UserEditData(
+    val id: String,
+    val lastName: String,
+    val firstName: String,
+    val username: String,
+    val profilePicture: String? = null,
+    val profileText: String? = null,
+)
+
+@Serializable
+data class EditUserData(
+    val id: String,
+    val lastName: String,
+    val firstName: String,
+    val username: String,
+    val profileText: String? = null,
+)
+
+
 @Serializable
 data class CreateUserRequest(
     val agb: Boolean,
@@ -113,8 +196,19 @@ data class LoginUserRequest(
     val email: String,
     val password: String,
 )
+@Serializable
+data class ChangePasswordRequest(
+    val oldPassword: String,
+    val newPassword: String,
+    val newPasswordConfirm: String,
+)
 
 
-@Serializable data class LoginRequest(val email: String, val password: String)
-@Serializable data class RegisterRequest(val username: String, val email: String, val password: String)
-@Serializable data class AccessTokenResponse(@SerialName("access_token") val accessToken: String)
+@Serializable
+data class LoginRequest(val email: String, val password: String)
+
+@Serializable
+data class RegisterRequest(val username: String, val email: String, val password: String)
+
+@Serializable
+data class AccessTokenResponse(@SerialName("access_token") val accessToken: String)

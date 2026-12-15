@@ -62,6 +62,7 @@ kotlin {
             implementation("com.russhwolf:multiplatform-settings-no-arg:1.3.0")
             implementation("io.coil-kt.coil3:coil-compose:3.3.0")
             implementation("io.coil-kt.coil3:coil-network-ktor3:3.3.0")
+            implementation("io.github.vinceglb:filekit-dialogs-compose:0.17.1")
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)

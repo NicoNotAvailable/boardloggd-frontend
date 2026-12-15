@@ -44,7 +44,7 @@ import de.thm.mni.boardloggd_frontend.ui.components.ProfilePicture
 import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.GameCard
 import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.GenreBubble
 import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.TextDivider
-
+import kotlinx.coroutines.launch
 @Composable
 fun ProfileScreen(auth: AuthState, onLoggedOut: () -> Unit) {
     var user by remember { mutableStateOf<UserGetData?>(null) }

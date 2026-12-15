@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import boardloggd_frontend.shared.generated.resources.Res
 import boardloggd_frontend.shared.generated.resources.default
@@ -32,7 +33,7 @@ import de.thm.mni.boardloggd_frontend.api.Config
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
-fun ProfilePicture(profilePicture: String?, modifier: Modifier = Modifier) {
+fun ProfilePicture(profilePicture: String?, modifier: Modifier = Modifier, size: Dp = 86.dp) {
     val fallback = painterResource(Res.drawable.default)
     val url = profilePicture?.let { "${Config.BASE_URL}/user/profilePicture/$it" }
 
@@ -44,7 +45,7 @@ fun ProfilePicture(profilePicture: String?, modifier: Modifier = Modifier) {
         fallback = fallback,
         contentScale = ContentScale.Crop,
         modifier = modifier
-            .size(86.dp)
+            .size(size)
             .clip(CircleShape)
             .border(4.dp, MaterialTheme.colorScheme.onSurface, CircleShape),
     )

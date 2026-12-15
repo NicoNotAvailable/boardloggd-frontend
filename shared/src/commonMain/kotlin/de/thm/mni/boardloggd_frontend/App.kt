@@ -20,10 +20,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Cancel
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.Portrait
+import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material3.Card
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -51,6 +53,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import de.thm.mni.boardloggd_frontend.api.ApiService
 import de.thm.mni.boardloggd_frontend.api.AuthState
+import de.thm.mni.boardloggd_frontend.ui.screens.EditProfileScreen
 import de.thm.mni.boardloggd_frontend.ui.screens.LoginScreen
 import de.thm.mni.boardloggd_frontend.ui.screens.ProfileScreen
 import de.thm.mni.boardloggd_frontend.ui.screens.RegisterScreen
@@ -155,6 +158,20 @@ fun App() {
                                 ProfileScreen(auth, onLoggedOut = {
                                     navController.navigate(Routes.LOGIN) { popUpTo(Routes.PROFILE) { inclusive = true } }
                                 })
+                            }
+                            composable(Routes.EDITUSER) {
+                                EditProfileScreen(
+                                    auth,
+                                    onLoggedOut = {
+                                        navController.navigate(Routes.LOGIN) { popUpTo(Routes.PROFILE) { inclusive = true } }
+                                    },
+                                    onSaveChanges = {
+                                        navController.popBackStack()
+                                    },
+                                    onDiscard =  {
+                                        navController.popBackStack()
+                                    }
+                                )
                             }
                         }
                         val navItems = navItemsFor(currentRoute)

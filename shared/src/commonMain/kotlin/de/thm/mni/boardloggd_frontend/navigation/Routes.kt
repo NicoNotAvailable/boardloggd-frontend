@@ -10,4 +10,6 @@ object Routes {
     const val LOGIN = "login"
     const val REGISTER = "register"
     const val EDITUSER = "edit_user"
+    const val SAVEUSER = "save_user"
+    const val CANCELEDIT = "cancel_edit_user"
 }
