@@ -34,8 +34,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import de.thm.mni.boardloggd_frontend.api.AuthState
-import de.thm.mni.boardloggd_frontend.api.UserGetData
+import de.thm.mni.boardloggd_frontend.api.auth.AuthState
+import de.thm.mni.boardloggd_frontend.api.user.UserGetData
+import de.thm.mni.boardloggd_frontend.api.user.UserRepository
 import de.thm.mni.boardloggd_frontend.domain.Game
 import de.thm.mni.boardloggd_frontend.helperScripts.GenerateProfileText
 import de.thm.mni.boardloggd_frontend.ui.components.CollectionCard
@@ -46,7 +47,7 @@ import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.GenreBubble
 import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.TextDivider
 import kotlinx.coroutines.launch
 @Composable
-fun ProfileScreen(auth: AuthState, onLoggedOut: () -> Unit) {
+fun ProfileScreen(auth: AuthState, users: UserRepository, onLoggedOut: () -> Unit) {
     var user by remember { mutableStateOf<UserGetData?>(null) }
     var favGames by remember { mutableStateOf<List<Game>>(emptyList()) }
     var collections by remember { mutableStateOf<List<Game>>(emptyList()) } // todo change "Game" to "Collection"
@@ -57,9 +58,9 @@ fun ProfileScreen(auth: AuthState, onLoggedOut: () -> Unit) {
         isLoading = true
         errorMessage = null
         try {
-            user = auth.fetchOwnProfile()
-            favGames = auth.fetchFavGames()
-            collections = auth.fetchFavGames() // todo change accordingly
+            user = users.fetchOwnProfile()
+            favGames = users.fetchFavGames()
+            collections = users.fetchFavGames() // todo change accordingly
         } catch (e: Exception) {
             println("PROFILE FAILED: $e")
             errorMessage = e.message ?: "Profile could not be loaded"

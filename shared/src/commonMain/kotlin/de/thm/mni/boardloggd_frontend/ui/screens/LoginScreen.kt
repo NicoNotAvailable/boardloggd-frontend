@@ -29,8 +29,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import de.thm.mni.boardloggd_frontend.api.AuthState
-import de.thm.mni.boardloggd_frontend.api.LoginUserRequest
+import de.thm.mni.boardloggd_frontend.api.auth.AuthState
+import de.thm.mni.boardloggd_frontend.api.auth.LoginUserRequest
 import de.thm.mni.boardloggd_frontend.api.toUserMessage
 import de.thm.mni.boardloggd_frontend.ui.components.Input
 import de.thm.mni.boardloggd_frontend.ui.components.PrimaryButton
@@ -111,7 +111,7 @@ fun LoginScreen(auth: AuthState, onLoggedIn: () -> Unit, onGoToRegister: () -> U
                 scope.launch {
                     try {
                         auth.login(
-                            LoginUserRequest (
+                            LoginUserRequest(
                                 email = email.trim(),
                                 password = password.trim(),
                             )

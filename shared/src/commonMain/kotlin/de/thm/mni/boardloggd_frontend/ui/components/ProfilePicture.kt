@@ -25,8 +25,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import boardloggd_frontend.shared.generated.resources.Res
 import boardloggd_frontend.shared.generated.resources.default
-import de.thm.mni.boardloggd_frontend.api.AuthState
-import de.thm.mni.boardloggd_frontend.api.UserGetData
 import kotlinx.coroutines.launch
 import coil3.compose.AsyncImage
 import de.thm.mni.boardloggd_frontend.api.Config

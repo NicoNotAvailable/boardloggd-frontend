@@ -51,8 +51,9 @@ import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.KoinApplication
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
-import de.thm.mni.boardloggd_frontend.api.ApiService
-import de.thm.mni.boardloggd_frontend.api.AuthState
+import de.thm.mni.boardloggd_frontend.api.ApiContainer
+import de.thm.mni.boardloggd_frontend.api.auth.AuthState
+import de.thm.mni.boardloggd_frontend.api.user.UserRepository
 import de.thm.mni.boardloggd_frontend.ui.screens.EditProfileScreen
 import de.thm.mni.boardloggd_frontend.ui.screens.LoginScreen
 import de.thm.mni.boardloggd_frontend.ui.screens.ProfileScreen
@@ -78,9 +79,8 @@ private fun navItemsFor(route: String?): List<FrontPageItem> = when (route) {
 @Composable
 @Preview
 fun App() {
-    val api = remember { ApiService() }
-    val auth = remember { AuthState(api) }
-    LaunchedEffect(Unit) { auth.restoreSession() }
+    val api = remember { ApiContainer() }
+    LaunchedEffect(Unit) { api.authState.restoreSession() }
 
     KoinApplication(application = { modules(appModule) }) {
         BoardLoggdTheme {
@@ -106,7 +106,7 @@ fun App() {
                     bottomBar = {
                         Footer(
                             onIconClick = { route ->
-                                val target = if (route == Routes.PROFILE && !auth.isLoggedIn) Routes.LOGIN else route
+                                val target = if (route == Routes.PROFILE && !api.authState.isLoggedIn) Routes.LOGIN else route
                                 navController.navigate(target) {
                                     popUpTo(Routes.GALLERY) { saveState = true }
                                     launchSingleTop = true
@@ -138,7 +138,7 @@ fun App() {
                             composable(Routes.TRENDING) { PlaceholderScreen("Trends") }
                             composable(Routes.LOGIN) {
                                 LoginScreen(
-                                    auth,
+                                    api.authState,
                                     onLoggedIn = {
                                         navController.navigate(Routes.PROFILE) { popUpTo(Routes.LOGIN) { inclusive = true } }
                                     },
@@ -147,7 +147,7 @@ fun App() {
                             }
                             composable(Routes.REGISTER) {
                                 RegisterScreen(
-                                    auth,
+                                    api.authState,
                                     onRegistered = {
                                         navController.navigate(Routes.PROFILE) { popUpTo(Routes.LOGIN) { inclusive = true } }
                                     },
@@ -155,13 +155,14 @@ fun App() {
                                 )
                             }
                             composable(Routes.PROFILE) {
-                                ProfileScreen(auth, onLoggedOut = {
+                                ProfileScreen(api.authState, api.userRepository, onLoggedOut = {
                                     navController.navigate(Routes.LOGIN) { popUpTo(Routes.PROFILE) { inclusive = true } }
                                 })
                             }
                             composable(Routes.EDITUSER) {
                                 EditProfileScreen(
-                                    auth,
+                                    api.authState,
+                                    api.userRepository,
                                     onLoggedOut = {
                                         navController.navigate(Routes.LOGIN) { popUpTo(Routes.PROFILE) { inclusive = true } }
                                     },

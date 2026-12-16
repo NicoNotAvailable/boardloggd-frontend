@@ -17,6 +17,7 @@
     import androidx.compose.ui.draw.clip
     import androidx.compose.ui.graphics.vector.ImageVector
     import androidx.compose.ui.unit.dp
+    import de.thm.mni.boardloggd_frontend.helperScripts.pulse
 
     data class FrontPageItem(
         val route: String,
@@ -48,7 +49,7 @@
                         imageVector = item.icon,
                         contentDescription = item.description,
                         tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.size(40.dp)
+                        modifier = if(item.route=="save") Modifier.size(40.dp).pulse() else Modifier.size(40.dp)
                     )
                 }
             }

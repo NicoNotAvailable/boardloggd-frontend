@@ -25,7 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import de.thm.mni.boardloggd_frontend.api.AuthState
 import de.thm.mni.boardloggd_frontend.api.toUserMessage
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.rememberScrollState
@@ -34,7 +33,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
-import de.thm.mni.boardloggd_frontend.api.CreateUserRequest
+import de.thm.mni.boardloggd_frontend.api.auth.AuthState
+import de.thm.mni.boardloggd_frontend.api.auth.CreateUserRequest
 import de.thm.mni.boardloggd_frontend.ui.components.Input
 import de.thm.mni.boardloggd_frontend.ui.components.PrimaryButton
 import de.thm.mni.boardloggd_frontend.ui.components.SecondaryButton
