@@ -84,6 +84,7 @@ private fun navItemsFor(route: String?): List<FrontPageItem> = when (route) {
 fun App() {
     val api = remember { ApiContainer() }
     var selectedCollection by remember { mutableStateOf<CollectionData?>(null) }
+
     LaunchedEffect(Unit) { api.authState.restoreSession() }
 
     KoinApplication(application = { modules(appModule) }) {
@@ -91,6 +92,12 @@ fun App() {
             val navController = rememberNavController()
             val backStackEntry by navController.currentBackStackEntryAsState()
             val currentRoute = backStackEntry?.destination?.route
+            val loggedIn = api.authState.isLoggedIn
+            LaunchedEffect(loggedIn) {
+                if (!loggedIn && !api.authState.isRestoring) {
+                    navController.navigate(Routes.LOGIN) { popUpTo(Routes.PROFILE) { inclusive = true } }
+                }
+            }
 
             Box(
                 modifier = Modifier
