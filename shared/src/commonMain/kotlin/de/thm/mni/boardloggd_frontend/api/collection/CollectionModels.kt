@@ -1,6 +1,7 @@
 package de.thm.mni.boardloggd_frontend.api.collection
 
 import de.thm.mni.boardloggd_frontend.api.game.GameData
+import de.thm.mni.boardloggd_frontend.api.game.SearchGameDetails
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -14,7 +15,7 @@ data class CollectionData(
     val collectionType: CollectionType,
     val name: String,
     val maxEntries: Int? = null,
-    val games: List<GameData>,
+    val games: List<SearchGameDetails>,
 )
 
 enum class CollectionType {

@@ -204,6 +204,7 @@ fun App() {
                                         collection = collection,
                                         auth = api.authState,
                                         collections = api.collectionRepository,
+                                        games = api.gameRepository,
                                         onBack = {
                                             navController.popBackStack()
                                         }

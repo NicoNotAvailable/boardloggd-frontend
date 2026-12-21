@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.HotelClass
 import androidx.compose.material3.HorizontalDivider
@@ -18,13 +18,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.thm.mni.boardloggd_frontend.api.game.GameData
+import de.thm.mni.boardloggd_frontend.api.game.SearchGameDetails
 import de.thm.mni.boardloggd_frontend.domain.Game
 import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.GameCard
 import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.StatItem
 
 @Composable
 fun ListedGameCard(
-    game: GameData,
+    game: SearchGameDetails,
     onGameClick: ()-> Unit,
     modifier: Modifier = Modifier,
 ){
@@ -53,8 +54,8 @@ fun ListedGameCard(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             StatItem("${game.rating}/5", Icons.Outlined.HotelClass)
-            StatItem("${game.playedGames}G", Icons.Outlined.Flag)
-            StatItem("${game.playerAmount}P", Icons.Outlined.Group)
+            StatItem("Min. ${game.minPlayerCount}Players", Icons.Outlined.Person)
+            StatItem("Max. ${game.maxPlayerCount}Players", Icons.Outlined.Group)
         }
     }
 }

@@ -1,35 +1,26 @@
 package de.thm.mni.boardloggd_frontend.data
 
 import de.thm.mni.boardloggd_frontend.api.game.GameData
+import de.thm.mni.boardloggd_frontend.api.game.SearchGameDetails
 import de.thm.mni.boardloggd_frontend.domain.Friend
 import de.thm.mni.boardloggd_frontend.domain.FriendActivity
 import de.thm.mni.boardloggd_frontend.domain.Game
 val sampleGames = listOf(
-    GameData(
-        id = "1",
+    SearchGameDetails(
+        bggId = "1",
         name = "Catan",
-        imageUrl = null,
-        description = "Peak Game",
-        rating = 4,
-        playerCount = 4,
-        genre = "Farming",
-        tag = "Gay",
-        publisher = "Gay Inc",
-        playedGames = "134",
-        playerAmount = "67"
+        imageUrl = "null",
+        rating = "4",
+        maxPlayerCount = "4",
+        minPlayerCount = "67"
     ),
-    GameData(
-        id = "2",
+    SearchGameDetails(
+        bggId = "2",
         name = "Waifu Quartett",
-        imageUrl = null,
-        description = "Peakeres Game",
-        rating = 3,
-        playerCount = 2,
-        genre = "Collectors",
-        tag = "Gay",
-        publisher = "Gay Inc",
-        playedGames = "69",
-        playerAmount = "154"
+        imageUrl = "null",
+        rating = "3",
+        maxPlayerCount = "2",
+        minPlayerCount = "154"
     ),
 )
 

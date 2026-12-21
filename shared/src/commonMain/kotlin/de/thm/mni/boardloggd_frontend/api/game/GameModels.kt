@@ -16,3 +16,20 @@ data class GameData (
     val playedGames: String,
     val playerAmount: String,
 )
+
+@Serializable
+data class SearchGameName (
+    val BGGId: String,
+    val name: String,
+    val publishedAt: String,
+)
+
+@Serializable
+data class SearchGameDetails (
+    val bggId: String,
+    val name: String,
+    val imageUrl: String,
+    val minPlayerCount: String,
+    val maxPlayerCount: String,
+    val rating: String,
+)

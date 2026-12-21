@@ -47,7 +47,7 @@ fun TestGalleryScreen() {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Text("GameCard", style = MaterialTheme.typography.labelSmall)
         }
-        items(sampleGames, key = { "game_${it.id}" }) { game ->
+        items(sampleGames, key = { "game_${it.bggId}" }) { game ->
             GameCard(game = game, onClick = { }) {
                 Text(
                     text = game.name,
@@ -72,14 +72,14 @@ fun TestGalleryScreen() {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Text("MostPlayedCard", style = MaterialTheme.typography.labelSmall)
         }
-        items(sampleGames, key = { "most_${it.id}" }) { game ->
+        items(sampleGames, key = { "most_${it.bggId}" }) { game ->
             MostPlayedCard(game = game, onClick = { })
         }
 
         item(span = { GridItemSpan(maxLineSpan) }) {
             Text("ListedGameCard", style = MaterialTheme.typography.labelSmall)
         }
-        items(sampleGames, key = { "listed_${it.id}" }) { game ->
+        items(sampleGames, key = { "listed_${it.bggId}" }) { game ->
             ListedGameCard(game = game, onGameClick = { })
         }
 

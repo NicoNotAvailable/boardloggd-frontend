@@ -28,19 +28,29 @@ import de.thm.mni.boardloggd_frontend.api.auth.AuthState
 import de.thm.mni.boardloggd_frontend.api.collection.CollectionData
 import de.thm.mni.boardloggd_frontend.api.collection.CollectionRepository
 import de.thm.mni.boardloggd_frontend.api.collection.isSystemCollection
+import de.thm.mni.boardloggd_frontend.api.game.GameRepository
+import de.thm.mni.boardloggd_frontend.api.game.SearchGameDetails
+import de.thm.mni.boardloggd_frontend.api.game.SearchGameName
 import de.thm.mni.boardloggd_frontend.api.toUserMessage
 import de.thm.mni.boardloggd_frontend.helperScripts.AnimatedErrorText
 import de.thm.mni.boardloggd_frontend.helperScripts.bounceClick
 import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.GameCard
 import de.thm.mni.boardloggd_frontend.ui.components.PrimaryButton
+import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.SearchPickerDialog
 import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.TextInputDialog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.runtime.*
 
 @Composable
 fun CollectionDetail(
     auth: AuthState,
     collections: CollectionRepository,
+    games: GameRepository,
     collection: CollectionData,
     onBack: () -> Unit
 ) {
@@ -51,6 +61,25 @@ fun CollectionDetail(
     var actionError by remember { mutableStateOf<String?>(null) }
     var showAddGameDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showDeletePopup by remember { mutableStateOf(false) }
+
+    var gameDetails by remember { mutableStateOf<Map<String, SearchGameDetails>>(emptyMap()) }
+
+    fun loadDetails(picked: SearchGameName) {
+        scope.launch {
+            try {
+                val matches = games.searchGameDetails(picked.name)
+                val match = matches.firstOrNull { it.bggId == picked.BGGId }
+                    ?: matches.firstOrNull()
+                    ?: return@launch
+                gameDetails = gameDetails + (picked.BGGId to match)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                actionError = e.toUserMessage()
+            }
+        }
+    }
 
     fun runAction(block: suspend () -> Unit) {
         scope.launch {
@@ -124,35 +153,55 @@ fun CollectionDetail(
             )
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                current.games.chunked(3).forEach { rowGames ->
+                gameDetails.entries.toList().chunked(3).forEach { rowGames ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        rowGames.forEach { game ->
+                        rowGames.forEach { (bggId, game) ->
                             Column(
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .pointerInput(Unit){
+                                        detectTapGestures(
+                                            onLongPress = {
+                                                showDeletePopup = true
+                                            }
+                                        )
+                                    },
                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 GameCard(
                                     game = game,
-                                    onClick = { println("game") }, // todo: navigate to game detail
+                                    onClick = { println("game") },
                                     modifier = Modifier.fillMaxWidth()
                                 )
-                                Text(
-                                    text = "Remove",
-                                    modifier = Modifier.bounceClick(
-                                        enabled = !isBusy,
-                                        pressedScale = 0.95f
-                                    ) {
+                            }
+                            DropdownMenu(
+                                expanded = showDeletePopup,
+                                onDismissRequest = {
+                                    showDeletePopup = false
+                                }
+                            ) {
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            text = "Remove",
+                                            color = MaterialTheme.colorScheme.error
+                                        )
+                                    },
+                                    onClick = {
+                                        showDeletePopup = false
                                         runAction {
-                                            current = collections.removeGameFromCollection(current.id, game.id)
+                                            current = collections.removeGameFromCollection(
+                                                current.id,
+                                                bggId
+                                            )
+                                            gameDetails = gameDetails - bggId
                                         }
                                     },
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.error,
-                                    textDecoration = TextDecoration.Underline
+                                    enabled = !isBusy
                                 )
                             }
                         }
@@ -164,18 +213,19 @@ fun CollectionDetail(
     }
 
     if (showAddGameDialog) {
-        // todo: name picker once this exists
-        TextInputDialog(
+        SearchPickerDialog<SearchGameName>(
             title = "Add Game",
-            label = "Game ID",
-            confirmLabel = "Add",
-            emptyError = "Enter a game ID.",
-            supportingText = "Prototype: paste a game UUID",
+            label = "Search by name",
+            supportingText = "Stop typing for a second to search",
+            search = { query -> games.searchGameByName(query) },
+            itemTitle = { it.name },
+            itemTrailing = { it.publishedAt },
             conflictMessage = "This game is already in the collection.",
             onDismiss = { showAddGameDialog = false },
-            onConfirm = { gameId ->
-                current = collections.addGameToCollection(current.id, gameId)
+            onSelect = { picked ->
+                current = collections.addGameToCollection(current.id, picked.BGGId)
                 showAddGameDialog = false
+                loadDetails(picked)
             }
         )
     }
