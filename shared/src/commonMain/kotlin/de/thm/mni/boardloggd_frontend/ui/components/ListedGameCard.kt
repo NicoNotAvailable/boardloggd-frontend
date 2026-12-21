@@ -17,13 +17,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import de.thm.mni.boardloggd_frontend.api.game.GameData
 import de.thm.mni.boardloggd_frontend.domain.Game
 import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.GameCard
 import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.StatItem
 
 @Composable
 fun ListedGameCard(
-    game: Game,
+    game: GameData,
     onGameClick: ()-> Unit,
     modifier: Modifier = Modifier,
 ){

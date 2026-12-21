@@ -53,7 +53,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import de.thm.mni.boardloggd_frontend.api.ApiContainer
 import de.thm.mni.boardloggd_frontend.api.auth.AuthState
+import de.thm.mni.boardloggd_frontend.api.collection.CollectionData
 import de.thm.mni.boardloggd_frontend.api.user.UserRepository
+import de.thm.mni.boardloggd_frontend.ui.screens.CollectionDetail
+import de.thm.mni.boardloggd_frontend.ui.screens.CollectionOverview
 import de.thm.mni.boardloggd_frontend.ui.screens.EditProfileScreen
 import de.thm.mni.boardloggd_frontend.ui.screens.LoginScreen
 import de.thm.mni.boardloggd_frontend.ui.screens.ProfileScreen
@@ -80,6 +83,7 @@ private fun navItemsFor(route: String?): List<FrontPageItem> = when (route) {
 @Preview
 fun App() {
     val api = remember { ApiContainer() }
+    var selectedCollection by remember { mutableStateOf<CollectionData?>(null) }
     LaunchedEffect(Unit) { api.authState.restoreSession() }
 
     KoinApplication(application = { modules(appModule) }) {
@@ -155,9 +159,51 @@ fun App() {
                                 )
                             }
                             composable(Routes.PROFILE) {
-                                ProfileScreen(api.authState, api.userRepository, onLoggedOut = {
-                                    navController.navigate(Routes.LOGIN) { popUpTo(Routes.PROFILE) { inclusive = true } }
-                                })
+                                ProfileScreen(
+                                    api.authState,
+                                    api.userRepository,
+                                    api.collectionRepository,
+                                    onCollectionClick = {
+                                        navController.navigate(Routes.COLLECTIONSOVERVIEW) {
+                                            popUpTo(Routes.PROFILE) { inclusive = true }
+                                        }
+                                    },
+                                    onSingleCollectionClick = { collection ->
+                                        selectedCollection = collection
+                                        navController.navigate(Routes.COLLECTIONDETAIL)
+                                    }
+                                )
+                            }
+                            composable(Routes.COLLECTIONSOVERVIEW) {
+                                CollectionOverview(
+                                    api.authState,
+                                    api.userRepository,
+                                    api.collectionRepository,
+                                    onCreatedNew = { created ->
+                                        selectedCollection = created
+                                        navController.navigate(Routes.COLLECTIONDETAIL)
+                                    },
+                                    onCollectionClick = { collection ->
+                                        selectedCollection = collection
+                                        navController.navigate(Routes.COLLECTIONDETAIL)
+                                    }
+                                )
+                            }
+                            composable(Routes.COLLECTIONDETAIL) {
+                                val collection = selectedCollection
+
+                                if (collection != null) {
+                                    CollectionDetail(
+                                        collection = collection,
+                                        auth = api.authState,
+                                        collections = api.collectionRepository,
+                                        onBack = {
+                                            navController.popBackStack()
+                                        }
+                                    )
+                                } else {
+                                    Text("No collection selected")
+                                }
                             }
                             composable(Routes.EDITUSER) {
                                 EditProfileScreen(

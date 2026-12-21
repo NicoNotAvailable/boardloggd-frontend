@@ -16,7 +16,4 @@ class UserRepository(private val api: UserApi) {
     suspend fun uploadProfilePicture(fileBytes: ByteArray, fileName: String, mimeType: String) =
         api.uploadProfilePicture(fileBytes, fileName, mimeType)
 
-    suspend fun fetchFavGames(): List<Game> {
-        return emptyList() //todo
-    }
 }

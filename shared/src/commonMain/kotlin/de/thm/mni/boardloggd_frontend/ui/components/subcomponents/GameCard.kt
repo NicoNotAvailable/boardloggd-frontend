@@ -18,12 +18,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
+import de.thm.mni.boardloggd_frontend.api.game.GameData
 import de.thm.mni.boardloggd_frontend.domain.Game
 
 private val ArchShape = RoundedCornerShape(topStart = 60.dp, topEnd = 60.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
 @Composable
 fun GameCard(
-    game: Game,
+    game: GameData,
     onClick: ()-> Unit,
     modifier: Modifier = Modifier,
     coverShape: Shape = ArchShape,
@@ -44,7 +45,7 @@ fun GameCard(
 
 @Composable
 fun GameCover(
-    game: Game,
+    game: GameData,
     modifier: Modifier = Modifier,
     shape: Shape = ArchShape,
     onClick: (() -> Unit)? = null,

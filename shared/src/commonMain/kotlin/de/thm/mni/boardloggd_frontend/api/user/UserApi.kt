@@ -49,7 +49,6 @@ class UserApi(private val client: ApiClient) {
         }
     }
 
-    // UserApi.uploadProfilePicture
     suspend fun uploadProfilePicture(fileBytes: ByteArray, fileName: String, mimeType: String) {
         val token = session.requireAccessToken()
         var attempt = 0
