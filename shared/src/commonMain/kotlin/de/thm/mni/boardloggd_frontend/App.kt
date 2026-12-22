@@ -22,7 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Cancel
 import androidx.compose.material.icons.outlined.Inbox
-import androidx.compose.material.icons.outlined.LocalFireDepartment
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.Portrait
 import androidx.compose.material.icons.outlined.Save
@@ -58,6 +58,7 @@ import de.thm.mni.boardloggd_frontend.api.user.UserRepository
 import de.thm.mni.boardloggd_frontend.ui.screens.CollectionDetail
 import de.thm.mni.boardloggd_frontend.ui.screens.CollectionOverview
 import de.thm.mni.boardloggd_frontend.ui.screens.EditProfileScreen
+import de.thm.mni.boardloggd_frontend.ui.screens.GameSearch
 import de.thm.mni.boardloggd_frontend.ui.screens.LoginScreen
 import de.thm.mni.boardloggd_frontend.ui.screens.ProfileScreen
 import de.thm.mni.boardloggd_frontend.ui.screens.RegisterScreen
@@ -66,7 +67,7 @@ import kotlin.collections.listOf
 val frontPageItems = listOf(
     FrontPageItem(Routes.FEED, Icons.Outlined.Portrait, "Freunde-Aktivität"),
     FrontPageItem(Routes.NEW_GAMES, Icons.Outlined.Inbox, "Neue Spiele"),
-    FrontPageItem(Routes.TRENDING, Icons.Outlined.LocalFireDepartment, "Trends"),
+    FrontPageItem(Routes.GAMESEARCH, Icons.Outlined.Search, "Search"),
 )
 
 val  profileNavItems = listOf(
@@ -74,7 +75,7 @@ val  profileNavItems = listOf(
 )
 
 private fun navItemsFor(route: String?): List<FrontPageItem> = when (route) {
-    Routes.GALLERY, Routes.FEED, Routes.NEW_GAMES, Routes.TRENDING -> frontPageItems
+    Routes.GALLERY, Routes.FEED, Routes.NEW_GAMES, Routes.GAMESEARCH -> frontPageItems
     Routes.PROFILE -> profileNavItems
     else -> emptyList()
 }
@@ -146,7 +147,14 @@ fun App() {
                                 GameDetailScreen(onBack = { navController.popBackStack() })
                             }
                             composable(Routes.NEW_GAMES) { PlaceholderScreen("Neue Spiele") }
-                            composable(Routes.TRENDING) { PlaceholderScreen("Trends") }
+                            composable(Routes.GAMESEARCH) {
+                                GameSearch(
+                                    auth = api.authState,
+                                    games = api.gameRepository,
+                                    users = api.userRepository,
+                                    collections = api.collectionRepository
+                                )
+                            }
                             composable(Routes.LOGIN) {
                                 LoginScreen(
                                     api.authState,

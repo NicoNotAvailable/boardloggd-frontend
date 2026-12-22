@@ -14,4 +14,6 @@ object Routes {
     const val CANCELEDIT = "cancel_edit_user"
     const val COLLECTIONSOVERVIEW = "collections_overview"
     const val COLLECTIONDETAIL = "collection_detail"
+
+    const val GAMESEARCH = "game_search"
 }

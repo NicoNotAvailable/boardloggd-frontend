@@ -41,9 +41,9 @@ fun ImportedGame.toCardDetails() = SearchGameDetails(
     bggId = id,
     name = name,
     imageUrl = imageUrl,
-    minPlayerCount = minPlayerCount.toString(),
-    maxPlayerCount = maxPlayerCount.toString(),
-    rating = ((rating * 10).roundToInt() / 10.0).toString(),
+    minPlayerCount = minPlayerCount,
+    maxPlayerCount = maxPlayerCount,
+    rating = ((rating * 10).roundToInt() / 10.0),
 )
 
 @Serializable
@@ -51,7 +51,7 @@ data class SearchGameDetails(
     val bggId: String,
     val name: String,
     val imageUrl: String? = null,
-    @Serializable(with = NumberOrStringSerializer::class) val minPlayerCount: String,
-    @Serializable(with = NumberOrStringSerializer::class) val maxPlayerCount: String,
-    @Serializable(with = NumberOrStringSerializer::class) val rating: String,
+    val minPlayerCount: Int = 0,
+    val maxPlayerCount: Int = 0,
+    val rating: Double = 0.0,
 )
