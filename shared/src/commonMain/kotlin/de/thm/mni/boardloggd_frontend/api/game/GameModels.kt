@@ -51,9 +51,9 @@ data class SearchGameDetails(
     val bggId: String,
     val name: String,
     val imageUrl: String? = null,
-    val minPlayerCount: Int = 0,
-    val maxPlayerCount: Int = 0,
-    val rating: Double = 0.0,
+    val minPlayerCount: Int? = null,
+    val maxPlayerCount: Int? = null,
+    val rating: Double? = null,
 )
 
 @Serializable

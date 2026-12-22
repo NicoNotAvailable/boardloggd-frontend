@@ -55,7 +55,7 @@ fun ListedGameCardFromBGG(
                 .fillMaxWidth().padding(top = 6.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            StatItem("${game.rating.toInt()}/10", Icons.Outlined.HotelClass)
+            StatItem("${game.rating?.toInt()}/10", Icons.Outlined.HotelClass)
             StatItem("Min. ${game.minPlayerCount}P.", Icons.Outlined.Person)
             StatItem("Max. ${game.maxPlayerCount}P.", Icons.Outlined.Group)
         }

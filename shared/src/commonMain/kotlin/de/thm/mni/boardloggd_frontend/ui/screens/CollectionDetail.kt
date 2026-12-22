@@ -54,7 +54,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.*
 import de.thm.mni.boardloggd_frontend.api.UserFacingException
 import de.thm.mni.boardloggd_frontend.api.game.GameSummary
-import de.thm.mni.boardloggd_frontend.api.game.toCardDetails
 import de.thm.mni.boardloggd_frontend.helperScripts.staggeredEntrance
 import de.thm.mni.boardloggd_frontend.ui.components.ListedGameCard
 import io.ktor.client.plugins.ClientRequestException

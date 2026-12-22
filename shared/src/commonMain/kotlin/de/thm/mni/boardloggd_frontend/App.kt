@@ -118,16 +118,20 @@ fun App() {
                     bottomBar = {
                         Footer(
                             onIconClick = { route ->
-                                val target = if (route == Routes.PROFILE && !api.authState.isLoggedIn) Routes.LOGIN else route
+                                val target = when {
+                                    route == "home" -> Routes.GALLERY
+                                    route == Routes.PROFILE && !api.authState.isLoggedIn -> Routes.LOGIN
+                                    else -> route
+                                }
+
                                 navController.navigate(target) {
-                                    popUpTo(Routes.GALLERY) { saveState = true }
+                                    popUpTo(Routes.GALLERY) {
+                                        saveState = true
+                                    }
                                     launchSingleTop = true
                                     restoreState = true
                                 }
-                                if (route == "home") {
-                                    navController.navigate(Routes.GALLERY)
-                                }
-                            },
+                            }
                         )
                     }
                 ) { innerPadding ->
