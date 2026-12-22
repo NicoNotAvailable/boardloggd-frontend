@@ -66,7 +66,7 @@ import kotlin.collections.listOf
 
 val frontPageItems = listOf(
     FrontPageItem(Routes.FEED, Icons.Outlined.Portrait, "Freunde-Aktivität"),
-    FrontPageItem(Routes.NEW_GAMES, Icons.Outlined.Inbox, "Neue Spiele"),
+    FrontPageItem(Routes.GALLERY, Icons.Outlined.Inbox, "Some Games you might like"),
     FrontPageItem(Routes.GAMESEARCH, Icons.Outlined.Search, "Search"),
 )
 
@@ -75,7 +75,7 @@ val  profileNavItems = listOf(
 )
 
 private fun navItemsFor(route: String?): List<FrontPageItem> = when (route) {
-    Routes.GALLERY, Routes.FEED, Routes.NEW_GAMES, Routes.GAMESEARCH -> frontPageItems
+    Routes.GALLERY, Routes.FEED, Routes.GAMESEARCH -> frontPageItems
     Routes.PROFILE -> profileNavItems
     else -> emptyList()
 }
@@ -123,6 +123,9 @@ fun App() {
                                     popUpTo(Routes.GALLERY) { saveState = true }
                                     launchSingleTop = true
                                     restoreState = true
+                                }
+                                if (route == "home") {
+                                    navController.navigate(Routes.GALLERY)
                                 }
                             },
                         )

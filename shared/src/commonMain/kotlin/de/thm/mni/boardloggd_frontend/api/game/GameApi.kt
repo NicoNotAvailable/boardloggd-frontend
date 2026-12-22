@@ -44,4 +44,34 @@ class GameApi(private val client: ApiClient) {
             bearerAuth(token)
         }.body()
     }
+
+    suspend fun fetchAllGenres(): List<GenreData> = client.authorized { token ->
+        http.get("$baseUrl/filters/genres"){
+            bearerAuth(token)
+        }.body()
+    }
+
+    suspend fun fetchAllTags(): List<TagData> = client.authorized { token ->
+        http.get("$baseUrl/filters/tags"){
+            bearerAuth(token)
+        }.body()
+    }
+
+    suspend fun searchGameByPlayerCount(count: Int): List<GameSummary> = client.authorized { token ->
+        http.get("$baseUrl/games/playercount/${count.toString()}"){
+            bearerAuth(token)
+        }.body()
+    }
+
+    suspend fun searchGameByGenre(genre: String): List<GameSummary> = client.authorized { token ->
+        http.get("$baseUrl/games/genre/$genre"){
+            bearerAuth(token)
+        }.body()
+    }
+
+    suspend fun searchGameByTags(tags: String): List<GameSummary> = client.authorized { token ->
+        http.get("$baseUrl/games/tag/$tags"){
+            bearerAuth(token)
+        }.body()
+    }
 }

@@ -55,3 +55,15 @@ data class SearchGameDetails(
     val maxPlayerCount: Int = 0,
     val rating: Double = 0.0,
 )
+
+@Serializable
+data class TagData(
+    val id: String,
+    val name: String
+)
+
+@Serializable
+data class GenreData(
+    val id: String,
+    val name: String
+)
