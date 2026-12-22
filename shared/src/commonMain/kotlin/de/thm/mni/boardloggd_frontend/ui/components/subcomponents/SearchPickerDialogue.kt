@@ -84,7 +84,7 @@ fun <T> SearchPickerDialog(
         } catch (e: Exception) {
             results = emptyList()
             searchedQuery = null
-            error = e.toUserMessage()
+            error = e.toUserMessage(e.message.toString())
         } finally {
             isSearching = false
         }

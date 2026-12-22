@@ -1,6 +1,5 @@
 package de.thm.mni.boardloggd_frontend.ui.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -14,12 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import boardloggd_frontend.shared.generated.resources.Res
-import boardloggd_frontend.shared.generated.resources.compose_multiplatform
-import org.jetbrains.compose.resources.painterResource
+import coil3.compose.AsyncImage
 
 @Composable
 fun CollectionCardFull(
@@ -27,6 +22,7 @@ fun CollectionCardFull(
     onClick: () -> Unit,
     name: String,
     numOfGames: String,
+    imageUrl: String?,
 ) {
     val shape = RoundedCornerShape(18.dp)
     val imageShape = RoundedCornerShape(
@@ -39,7 +35,7 @@ fun CollectionCardFull(
 
     Row(
         modifier = modifier
-            .height(180.dp)
+            .height(140.dp)
             .clip(shape)
             .background(darkBrown)
             .border(2.dp, gold, shape)
@@ -47,15 +43,15 @@ fun CollectionCardFull(
         verticalAlignment = Alignment.CenterVertically
     ) {
 
-        Image(
-            painter = painterResource(Res.drawable.compose_multiplatform),
-            contentDescription = "Collection cover",
+        AsyncImage(
+            model = imageUrl,
+            contentDescription = "Collection Thumbnail",
             contentScale = ContentScale.Crop,
             modifier = Modifier
-                .fillMaxHeight(0.3f)
-                .fillMaxWidth(0.3f)
+                .fillMaxHeight()
+                .width(160.dp)
                 .clip(imageShape)
-                .border(2.dp, gold, shape)
+                .border(2.dp, gold, imageShape)
         )
 
         Column(

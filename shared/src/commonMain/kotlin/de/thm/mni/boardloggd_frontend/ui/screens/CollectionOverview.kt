@@ -8,8 +8,10 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -34,9 +36,9 @@ import de.thm.mni.boardloggd_frontend.api.collection.split
 import de.thm.mni.boardloggd_frontend.api.toUserMessage
 import de.thm.mni.boardloggd_frontend.api.user.UserRepository
 import de.thm.mni.boardloggd_frontend.helperScripts.bounceClick
+import de.thm.mni.boardloggd_frontend.helperScripts.staggeredEntrance
 import de.thm.mni.boardloggd_frontend.ui.components.CollectionCardFull
 import de.thm.mni.boardloggd_frontend.ui.components.PrimaryButton
-import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.TextInputDialog
 import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.TextInputDialog
 import kotlinx.coroutines.CancellationException
 
@@ -120,7 +122,7 @@ fun CollectionOverview(
                     )
 
                     Column(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().staggeredEntrance(0),
                         horizontalAlignment = Alignment.End,
                     ) {
                         PrimaryButton(
@@ -130,21 +132,49 @@ fun CollectionOverview(
                         )
                     }
 
-                    split.owned?.let { owned ->
+                    if (split.owned?.games?.isEmpty() == true) {
                         CollectionEntry(
-                            collection = owned,
+                            collection = split.owned,
                             emptyHint = "No owned games yet. Tap to add some!",
-                            onClick = { onCollectionClick(owned) }
+                            onClick = { onCollectionClick(split.owned) }
                         )
+                    } else {
+                        split.owned?.let {
+                            CollectionCardFull(
+                                name = it.name,
+                                modifier = Modifier.fillMaxWidth(),
+                                onClick = { onCollectionClick(it) },
+                                numOfGames = it.games.size.toString(),
+                                imageUrl = if (it.games.isEmpty()) null else it.games[0].imageUrl
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+
+                    if (split.favorites?.games?.isEmpty() == true) {
+                        CollectionEntry(
+                            collection = split.favorites,
+                            emptyHint = "No favorited games yet. Tap to add some!",
+                            onClick = { onCollectionClick(split.favorites) }
+                        )
+                    } else {
+                        split.favorites?.let {
+                            CollectionCardFull(
+                                name = it.name,
+                                modifier = Modifier.fillMaxWidth(),
+                                onClick = { onCollectionClick(it) },
+                                numOfGames = it.games.size.toString(),
+                                imageUrl = if (it.games.isEmpty()) null else it.games[0].imageUrl
+                            )
+                        }
                     }
 
-                    split.favorites?.let { favorites ->
-                        CollectionEntry(
-                            collection = favorites,
-                            emptyHint = "No favorites yet. Tap to pick some!",
-                            onClick = { onCollectionClick(favorites) }
-                        )
-                    }
+                    Spacer(Modifier.height(24.dp))
+                    Text(
+                        text = "Your own individually created collections!",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
 
                     if (split.custom.isEmpty()) {
                         Text(
@@ -159,11 +189,21 @@ fun CollectionOverview(
                         )
                     } else {
                         split.custom.forEach { collection ->
-                            CollectionEntry(
-                                collection = collection,
-                                emptyHint = "Collection ${collection.name} is empty for now. Tap to add games!",
-                                onClick = { onCollectionClick(collection) }
-                            )
+                            if (collection.games.isEmpty()) {
+                                CollectionEntry(
+                                    collection = collection,
+                                    emptyHint = "Collection ${collection.name} is empty for now. Tap to add games!",
+                                    onClick = { onCollectionClick(collection) }
+                                )
+                            } else {
+                                CollectionCardFull(
+                                    name = collection.name,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    onClick = { onCollectionClick(collection) },
+                                    numOfGames = collection.games.size.toString(),
+                                    imageUrl = if (collection.games.isEmpty()) null else collection.games[0].imageUrl
+                                )
+                            }
                         }
                     }
                 }
@@ -200,6 +240,7 @@ private fun CollectionEntry(
             modifier = Modifier.weight(4f),
             onClick = onClick,
             numOfGames = collection.games.size.toString(),
+            imageUrl = if (collection.games.isEmpty()) null else collection.games[0].imageUrl
         )
         if (collection.games.isEmpty()) {
             Text(

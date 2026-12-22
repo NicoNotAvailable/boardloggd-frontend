@@ -28,6 +28,16 @@ class GameApi(private val client: ApiClient) {
         }.body()
     }
 
+    suspend fun getGame(id: String): GameSummary = client.authorized { token ->
+        http.get("$baseUrl/games/$id") { bearerAuth(token) }.body<GameSummary>()
+    }
+
+    suspend fun findByBggId(bggId: String): GameSummary = client.authorized { token ->
+        http.get("$baseUrl/games/bgg/$bggId") {
+            bearerAuth(token)
+        }.body<GameSummary>()
+    }
+
     suspend fun searchGameDetails(name: String): List<SearchGameDetails> = client.authorized { token ->
         http.get("$baseUrl/BGG/details") {
             parameter("name", name)

@@ -5,4 +5,8 @@ class GameRepository(private val api: GameApi) {
     suspend fun searchGameByName(name: String): List<SearchGameName> = api.searchGameByName(name)
 
     suspend fun searchGameDetails(name: String): List<SearchGameDetails> = api.searchGameDetails(name)
+
+    suspend fun findGameByBggId(bggId: String): GameSummary = api.findByBggId(bggId)
+
+    suspend fun getGame(id: String): GameSummary = api.getGame(id)
 }

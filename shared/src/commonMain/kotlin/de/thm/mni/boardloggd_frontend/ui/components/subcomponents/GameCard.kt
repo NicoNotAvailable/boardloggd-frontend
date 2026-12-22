@@ -28,11 +28,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
+import de.thm.mni.boardloggd_frontend.api.game.GameSummary
 
 private val ArchShape = RoundedCornerShape(topStart = 60.dp, topEnd = 60.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
 @Composable
 fun GameCard(
-    game: SearchGameDetails,
+    game: GameSummary,
     onClick: ()-> Unit,
     modifier: Modifier = Modifier,
     coverShape: Shape = ArchShape,
@@ -53,7 +54,7 @@ fun GameCard(
 
 @Composable
 fun GameCover(
-    game: SearchGameDetails,
+    game: GameSummary,
     modifier: Modifier = Modifier,
     shape: Shape = ArchShape,
     onClick: (() -> Unit)? = null,
@@ -69,7 +70,7 @@ fun GameCover(
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
-        if (game.imageUrl.isNotBlank() && !imageFailed) {
+        if (!game.imageUrl.isNullOrBlank() && !imageFailed) {
             AsyncImage(
                 model = game.imageUrl,
                 contentDescription = game.name,

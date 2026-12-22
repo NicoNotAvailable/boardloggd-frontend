@@ -18,6 +18,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.thm.mni.boardloggd_frontend.api.game.GameData
+import de.thm.mni.boardloggd_frontend.api.game.GameSummary
 import de.thm.mni.boardloggd_frontend.api.game.SearchGameDetails
 import de.thm.mni.boardloggd_frontend.domain.Game
 import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.GameCard
@@ -25,7 +26,7 @@ import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.StatItem
 
 @Composable
 fun ListedGameCard(
-    game: SearchGameDetails,
+    game: GameSummary,
     onGameClick: ()-> Unit,
     modifier: Modifier = Modifier,
 ){
@@ -53,9 +54,9 @@ fun ListedGameCard(
                 .fillMaxWidth().padding(top = 6.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            StatItem("${game.rating}/5", Icons.Outlined.HotelClass)
-            StatItem("Min. ${game.minPlayerCount}Players", Icons.Outlined.Person)
-            StatItem("Max. ${game.maxPlayerCount}Players", Icons.Outlined.Group)
+            StatItem("${game.rating.toInt()}/10", Icons.Outlined.HotelClass)
+            StatItem("Min. ${game.minPlayerCount}P.", Icons.Outlined.Person)
+            StatItem("Max. ${game.maxPlayerCount}P.", Icons.Outlined.Group)
         }
     }
 }

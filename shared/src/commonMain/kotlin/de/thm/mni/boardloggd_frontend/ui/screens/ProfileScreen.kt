@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Share
 import de.thm.mni.boardloggd_frontend.api.collection.split
 import androidx.compose.material3.CircularProgressIndicator
@@ -38,11 +37,8 @@ import androidx.compose.ui.unit.dp
 import de.thm.mni.boardloggd_frontend.api.auth.AuthState
 import de.thm.mni.boardloggd_frontend.api.collection.CollectionData
 import de.thm.mni.boardloggd_frontend.api.collection.CollectionRepository
-import de.thm.mni.boardloggd_frontend.api.collection.CollectionType
-import de.thm.mni.boardloggd_frontend.api.game.GameData
 import de.thm.mni.boardloggd_frontend.api.user.UserGetData
 import de.thm.mni.boardloggd_frontend.api.user.UserRepository
-import de.thm.mni.boardloggd_frontend.domain.Game
 import de.thm.mni.boardloggd_frontend.helperScripts.GenerateProfileText
 import de.thm.mni.boardloggd_frontend.ui.components.CollectionCard
 import de.thm.mni.boardloggd_frontend.ui.components.CollectionCardFull
@@ -50,7 +46,6 @@ import de.thm.mni.boardloggd_frontend.ui.components.ProfilePicture
 import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.GameCard
 import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.GenreBubble
 import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.TextDivider
-import kotlinx.coroutines.launch
 import kotlin.collections.emptyList
 
 @Composable
@@ -242,6 +237,14 @@ private fun ProfileContent(
                                 game = game,
                                 onClick = { println("game") }, // todo: navigate to game detail
                                 modifier = Modifier.weight(1f),
+                                footer = {
+                                    Text(
+                                        text = game.name,
+                                        textAlign = TextAlign.Center,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                }
                             )
                         }
                         repeat(3 - rowGames.size) { Spacer(Modifier.weight(1f)) }
@@ -267,18 +270,22 @@ private fun ProfileContent(
                         modifier = Modifier.fillMaxWidth(),
                         onClick = { onSingleCollectionClick2(it) },
                         numOfGames = it.games.size.toString(),
+                        imageUrl = if (it.games.isEmpty()) null else it.games[0].imageUrl
                     )
                 }
+                Spacer(Modifier.height(12.dp))
+
                 if (collections.isNotEmpty()) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(24.dp),
                     ) {
                         shownCollections.forEach { collection ->
                             CollectionCard(
-                                modifier = Modifier.weight(1.5f),
+                                modifier = Modifier.weight(9f),
                                 onClick = { onSingleCollectionClick2(collection) },
                                 name = collection.name,
+                                imageUrl = if (collection.games.isEmpty()) null else collection.games[0].imageUrl
                             )
                         }
                         repeat(4 - shownCollections.size) { Spacer(Modifier.weight(1.5f)) }

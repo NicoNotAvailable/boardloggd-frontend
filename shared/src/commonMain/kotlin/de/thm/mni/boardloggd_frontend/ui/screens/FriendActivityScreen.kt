@@ -40,7 +40,7 @@ fun FriendActivityScreen (
             activity ->
             FriendActivityCard(
                 activity = activity,
-                onGameClick = {onGameClick(activity.game.bggId)},
+                onGameClick = {onGameClick(activity.game.id)},
                 onProfileClick = {onProfileClick(activity.friend.id)}
             )
         }
