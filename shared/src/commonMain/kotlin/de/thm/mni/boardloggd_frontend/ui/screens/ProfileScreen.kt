@@ -16,8 +16,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Share
+import de.thm.mni.boardloggd_frontend.api.collection.split
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -35,9 +35,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import de.thm.mni.boardloggd_frontend.api.auth.AuthState
+import de.thm.mni.boardloggd_frontend.api.collection.CollectionData
+import de.thm.mni.boardloggd_frontend.api.collection.CollectionRepository
 import de.thm.mni.boardloggd_frontend.api.user.UserGetData
 import de.thm.mni.boardloggd_frontend.api.user.UserRepository
-import de.thm.mni.boardloggd_frontend.domain.Game
 import de.thm.mni.boardloggd_frontend.helperScripts.GenerateProfileText
 import de.thm.mni.boardloggd_frontend.ui.components.CollectionCard
 import de.thm.mni.boardloggd_frontend.ui.components.CollectionCardFull
@@ -45,12 +46,18 @@ import de.thm.mni.boardloggd_frontend.ui.components.ProfilePicture
 import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.GameCard
 import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.GenreBubble
 import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.TextDivider
-import kotlinx.coroutines.launch
+import kotlin.collections.emptyList
+
 @Composable
-fun ProfileScreen(auth: AuthState, users: UserRepository, onLoggedOut: () -> Unit) {
+fun ProfileScreen(
+    auth: AuthState,
+    users: UserRepository,
+    collections: CollectionRepository,
+    onCollectionClick: () -> Unit,
+    onSingleCollectionClick: (CollectionData) -> Unit,
+) {
     var user by remember { mutableStateOf<UserGetData?>(null) }
-    var favGames by remember { mutableStateOf<List<Game>>(emptyList()) }
-    var collections by remember { mutableStateOf<List<Game>>(emptyList()) } // todo change "Game" to "Collection"
+    var fullCollectionList by remember { mutableStateOf<List<CollectionData>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
@@ -59,8 +66,7 @@ fun ProfileScreen(auth: AuthState, users: UserRepository, onLoggedOut: () -> Uni
         errorMessage = null
         try {
             user = users.fetchOwnProfile()
-            favGames = users.fetchFavGames()
-            collections = users.fetchFavGames() // todo change accordingly
+            fullCollectionList = collections.getOwnCollections()
         } catch (e: Exception) {
             println("PROFILE FAILED: $e")
             errorMessage = e.message ?: "Profile could not be loaded"
@@ -70,12 +76,18 @@ fun ProfileScreen(auth: AuthState, users: UserRepository, onLoggedOut: () -> Uni
     }
 
     val profile = user
+    val split = remember(fullCollectionList) { fullCollectionList.split() }
+
+
     when {
         isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
         }
 
-        errorMessage != null -> Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+        errorMessage != null -> Box(
+            Modifier.fillMaxSize().padding(24.dp),
+            contentAlignment = Alignment.Center
+        ) {
             Text(
                 text = errorMessage!!,
                 style = MaterialTheme.typography.bodyMedium,
@@ -84,7 +96,11 @@ fun ProfileScreen(auth: AuthState, users: UserRepository, onLoggedOut: () -> Uni
             )
         }
 
-        profile != null -> ProfileContent(profile, favGames, collections)
+        profile != null -> ProfileContent(
+            profile, split.favorites, split.owned, split.custom,
+            onCollectionClick = { onCollectionClick() },
+            onSingleCollectionClick2 = { collection -> onSingleCollectionClick(collection) }
+        )
     }
 }
 
@@ -92,11 +108,14 @@ fun ProfileScreen(auth: AuthState, users: UserRepository, onLoggedOut: () -> Uni
 @Composable
 private fun ProfileContent(
     user: UserGetData,
-    favGames: List<Game>,
-    collections: List<Game>, // todo change "Game" to "Collection"
+    favGames: CollectionData?,
+    ownedGames: CollectionData?,
+    collections: List<CollectionData>,
+    onCollectionClick: () -> Unit,
+    onSingleCollectionClick2: (CollectionData) -> Unit,
 ) {
     val interests = listOf("Farming", "Farming", "Farming") // todo: this needs to be dynamic
-    val shownCollections = collections.take(3)
+    val shownCollections = collections.take(4)
 
     Column(
         modifier = Modifier
@@ -151,7 +170,11 @@ private fun ProfileContent(
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.Bottom,
             ) {
-                Icon(Icons.Outlined.Share, contentDescription = "Share", modifier = Modifier.size(32.dp))
+                Icon(
+                    Icons.Outlined.Share,
+                    contentDescription = "Share",
+                    modifier = Modifier.size(32.dp)
+                )
             }
         }
 
@@ -161,8 +184,16 @@ private fun ProfileContent(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            StatItem("67", "Games played", Modifier.weight(1f))        // todo: needs actual games played count
-            StatItem("123", "Sessions played", Modifier.weight(1f))    // todo: needs actual sessions played count
+            StatItem(
+                "67",
+                "Games played",
+                Modifier.weight(1f)
+            )        // todo: needs actual games played count
+            StatItem(
+                "123",
+                "Sessions played",
+                Modifier.weight(1f)
+            )    // todo: needs actual sessions played count
             Text(
                 text = "Eternal 2nd Place Award",                       // todo: needs an actual "award"
                 modifier = Modifier.weight(1f),
@@ -182,16 +213,21 @@ private fun ProfileContent(
         }
 
         Spacer(Modifier.height(12.dp))
-        SectionLabel("Favorite Games") { println("to collection") } // todo: navigate
-        if (favGames.isEmpty()) {
+        val favoriteGames = favGames?.games.orEmpty()
+        SectionLabel("Favorite Games") {
+            if (favGames != null) {
+                onSingleCollectionClick2(favGames)
+            }
+        }
+        if (favoriteGames.isEmpty()) {
             Text(
                 text = "You have not picked any favorites yet",
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                favGames.take(6).chunked(3).forEach { rowGames ->
+                favoriteGames.take(6).chunked(3).forEach { rowGames ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -201,6 +237,14 @@ private fun ProfileContent(
                                 game = game,
                                 onClick = { println("game") }, // todo: navigate to game detail
                                 modifier = Modifier.weight(1f),
+                                footer = {
+                                    Text(
+                                        text = game.name,
+                                        textAlign = TextAlign.Center,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                }
                             )
                         }
                         repeat(3 - rowGames.size) { Spacer(Modifier.weight(1f)) }
@@ -209,34 +253,43 @@ private fun ProfileContent(
             }
         }
         Spacer(Modifier.height(12.dp))
-        SectionLabel("Collections") { println("to collection") } // todo: navigate
-        if (collections.isEmpty()) {
-            Text(
-                text = "You have not created any Collections yet",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-        } else {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                CollectionCardFull(
-                    name = "Owned Games",          // todo: needs to be done dynamically
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = { println("to collection") },
-                    numOfGames = "34",
-                    numOfPlayed = "30",
+        SectionLabel("Collections") { onCollectionClick() }
+        val owned = ownedGames?.takeIf { it.games.isNotEmpty() }
+
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (owned == null && collections.isEmpty()) {
+                Text(
+                    text = "You have not created any Collections yet",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    shownCollections.forEach { collection ->
-                        CollectionCard(
-                            modifier = Modifier.weight(1f),
-                            onClick = { println("to collection") },
-                            name = collection.name,
-                        )
+            } else {
+                owned?.let {
+                    CollectionCardFull(
+                        name = it.name,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = { onSingleCollectionClick2(it) },
+                        numOfGames = it.games.size.toString(),
+                        imageUrl = if (it.games.isEmpty()) null else it.games[0].imageUrl
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+
+                if (collections.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(24.dp),
+                    ) {
+                        shownCollections.forEach { collection ->
+                            CollectionCard(
+                                modifier = Modifier.weight(9f),
+                                onClick = { onSingleCollectionClick2(collection) },
+                                name = collection.name,
+                                imageUrl = if (collection.games.isEmpty()) null else collection.games[0].imageUrl
+                            )
+                        }
+                        repeat(4 - shownCollections.size) { Spacer(Modifier.weight(1.5f)) }
                     }
-                    repeat(3 - shownCollections.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
