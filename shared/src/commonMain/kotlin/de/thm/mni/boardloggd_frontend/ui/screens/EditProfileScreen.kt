@@ -432,17 +432,6 @@ fun EditProfileScreen(
                                 textDecoration = TextDecoration.Underline,
                                 textAlign = TextAlign.Start
                             )
-                            Spacer(Modifier.height(32.dp))
-                            Text(
-                                text = "Delete Account",
-                                modifier = Modifier.bounceClick(pressedScale = 0.95f) {
-                                    scope.launch { auth.logout(); onLoggedOut() }
-                                },
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                textDecoration = TextDecoration.Underline,
-                                textAlign = TextAlign.Start
-                            )
                         }
                     }
                     FrontPageNav(

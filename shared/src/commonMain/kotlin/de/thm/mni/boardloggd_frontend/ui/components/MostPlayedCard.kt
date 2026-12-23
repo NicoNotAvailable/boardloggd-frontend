@@ -13,12 +13,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import de.thm.mni.boardloggd_frontend.api.game.GameData
+import de.thm.mni.boardloggd_frontend.api.game.GameSummary
+import de.thm.mni.boardloggd_frontend.api.game.SearchGameDetails
 import de.thm.mni.boardloggd_frontend.domain.Game
 import de.thm.mni.boardloggd_frontend.ui.components.subcomponents.GameCard
 
 @Composable
 fun MostPlayedCard(
-    game: Game,
+    game: GameSummary,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     label: String = "Most played Game",

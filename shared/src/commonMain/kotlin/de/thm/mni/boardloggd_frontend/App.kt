@@ -22,7 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Cancel
 import androidx.compose.material.icons.outlined.Inbox
-import androidx.compose.material.icons.outlined.LocalFireDepartment
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.Portrait
 import androidx.compose.material.icons.outlined.Save
@@ -53,8 +53,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import de.thm.mni.boardloggd_frontend.api.ApiContainer
 import de.thm.mni.boardloggd_frontend.api.auth.AuthState
+import de.thm.mni.boardloggd_frontend.api.collection.CollectionData
+import de.thm.mni.boardloggd_frontend.api.game.GameSummary
 import de.thm.mni.boardloggd_frontend.api.user.UserRepository
+import de.thm.mni.boardloggd_frontend.domain.Game
+import de.thm.mni.boardloggd_frontend.ui.screens.CollectionDetail
+import de.thm.mni.boardloggd_frontend.ui.screens.CollectionOverview
 import de.thm.mni.boardloggd_frontend.ui.screens.EditProfileScreen
+import de.thm.mni.boardloggd_frontend.ui.screens.GameDetail
+import de.thm.mni.boardloggd_frontend.ui.screens.GameSearch
 import de.thm.mni.boardloggd_frontend.ui.screens.LoginScreen
 import de.thm.mni.boardloggd_frontend.ui.screens.ProfileScreen
 import de.thm.mni.boardloggd_frontend.ui.screens.RegisterScreen
@@ -62,8 +69,8 @@ import kotlin.collections.listOf
 
 val frontPageItems = listOf(
     FrontPageItem(Routes.FEED, Icons.Outlined.Portrait, "Freunde-Aktivität"),
-    FrontPageItem(Routes.NEW_GAMES, Icons.Outlined.Inbox, "Neue Spiele"),
-    FrontPageItem(Routes.TRENDING, Icons.Outlined.LocalFireDepartment, "Trends"),
+    FrontPageItem(Routes.GALLERY, Icons.Outlined.Inbox, "Some Games you might like"),
+    FrontPageItem(Routes.GAMESEARCH, Icons.Outlined.Search, "Search"),
 )
 
 val  profileNavItems = listOf(
@@ -71,7 +78,7 @@ val  profileNavItems = listOf(
 )
 
 private fun navItemsFor(route: String?): List<FrontPageItem> = when (route) {
-    Routes.GALLERY, Routes.FEED, Routes.NEW_GAMES, Routes.TRENDING -> frontPageItems
+    Routes.GALLERY, Routes.FEED, Routes.GAMESEARCH -> frontPageItems
     Routes.PROFILE -> profileNavItems
     else -> emptyList()
 }
@@ -80,6 +87,9 @@ private fun navItemsFor(route: String?): List<FrontPageItem> = when (route) {
 @Preview
 fun App() {
     val api = remember { ApiContainer() }
+    var selectedCollection by remember { mutableStateOf<CollectionData?>(null) }
+    var selectedGame by remember { mutableStateOf<GameSummary?>(null) }
+
     LaunchedEffect(Unit) { api.authState.restoreSession() }
 
     KoinApplication(application = { modules(appModule) }) {
@@ -87,6 +97,12 @@ fun App() {
             val navController = rememberNavController()
             val backStackEntry by navController.currentBackStackEntryAsState()
             val currentRoute = backStackEntry?.destination?.route
+            val loggedIn = api.authState.isLoggedIn
+            LaunchedEffect(loggedIn) {
+                if (!loggedIn && !api.authState.isRestoring) {
+                    navController.navigate(Routes.LOGIN) { popUpTo(Routes.PROFILE) { inclusive = true } }
+                }
+            }
 
             Box(
                 modifier = Modifier
@@ -106,13 +122,20 @@ fun App() {
                     bottomBar = {
                         Footer(
                             onIconClick = { route ->
-                                val target = if (route == Routes.PROFILE && !api.authState.isLoggedIn) Routes.LOGIN else route
+                                val target = when {
+                                    route == "home" -> Routes.GALLERY
+                                    route == Routes.PROFILE && !api.authState.isLoggedIn -> Routes.LOGIN
+                                    else -> route
+                                }
+
                                 navController.navigate(target) {
-                                    popUpTo(Routes.GALLERY) { saveState = true }
+                                    popUpTo(Routes.GALLERY) {
+                                        saveState = true
+                                    }
                                     launchSingleTop = true
                                     restoreState = true
                                 }
-                            },
+                            }
                         )
                     }
                 ) { innerPadding ->
@@ -134,8 +157,28 @@ fun App() {
                             composable(Routes.DETAIL) {
                                 GameDetailScreen(onBack = { navController.popBackStack() })
                             }
+                            composable(Routes.GAMEDETAIL) {
+                                GameDetail(
+                                    auth = api.authState,
+                                    users = api.userRepository,
+                                    games = api.gameRepository,
+                                    collections = api.collectionRepository,
+                                    gameInternalId = selectedGame!!.id
+                                )
+                            }
                             composable(Routes.NEW_GAMES) { PlaceholderScreen("Neue Spiele") }
-                            composable(Routes.TRENDING) { PlaceholderScreen("Trends") }
+                            composable(Routes.GAMESEARCH) {
+                                GameSearch(
+                                    auth = api.authState,
+                                    games = api.gameRepository,
+                                    users = api.userRepository,
+                                    collections = api.collectionRepository,
+                                    onOwnGameClick = { gameSummary ->
+                                        selectedGame = gameSummary
+                                        navController.navigate(Routes.GAMEDETAIL)
+                                    },
+                                )
+                            }
                             composable(Routes.LOGIN) {
                                 LoginScreen(
                                     api.authState,
@@ -155,9 +198,52 @@ fun App() {
                                 )
                             }
                             composable(Routes.PROFILE) {
-                                ProfileScreen(api.authState, api.userRepository, onLoggedOut = {
-                                    navController.navigate(Routes.LOGIN) { popUpTo(Routes.PROFILE) { inclusive = true } }
-                                })
+                                ProfileScreen(
+                                    api.authState,
+                                    api.userRepository,
+                                    api.collectionRepository,
+                                    onCollectionClick = {
+                                        navController.navigate(Routes.COLLECTIONSOVERVIEW) {
+                                            popUpTo(Routes.PROFILE) { inclusive = true }
+                                        }
+                                    },
+                                    onSingleCollectionClick = { collection ->
+                                        selectedCollection = collection
+                                        navController.navigate(Routes.COLLECTIONDETAIL)
+                                    }
+                                )
+                            }
+                            composable(Routes.COLLECTIONSOVERVIEW) {
+                                CollectionOverview(
+                                    api.authState,
+                                    api.userRepository,
+                                    api.collectionRepository,
+                                    onCreatedNew = { created ->
+                                        selectedCollection = created
+                                        navController.navigate(Routes.COLLECTIONDETAIL)
+                                    },
+                                    onCollectionClick = { collection ->
+                                        selectedCollection = collection
+                                        navController.navigate(Routes.COLLECTIONDETAIL)
+                                    }
+                                )
+                            }
+                            composable(Routes.COLLECTIONDETAIL) {
+                                val collection = selectedCollection
+
+                                if (collection != null) {
+                                    CollectionDetail(
+                                        collection = collection,
+                                        auth = api.authState,
+                                        collections = api.collectionRepository,
+                                        games = api.gameRepository,
+                                        onBack = {
+                                            navController.popBackStack()
+                                        }
+                                    )
+                                } else {
+                                    Text("No collection selected")
+                                }
                             }
                             composable(Routes.EDITUSER) {
                                 EditProfileScreen(

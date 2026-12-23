@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,6 +23,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import boardloggd_frontend.shared.generated.resources.Res
 import boardloggd_frontend.shared.generated.resources.compose_multiplatform
+import coil3.compose.AsyncImage
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
@@ -29,6 +31,7 @@ fun CollectionCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
     name: String,
+    imageUrl : String?,
 ) {
     val shape = RoundedCornerShape(5.dp)
 
@@ -39,8 +42,8 @@ fun CollectionCard(
             .border(2.dp, MaterialTheme.colorScheme.primary, shape)
             .clickable(onClick = onClick)
     ){
-        Image(
-            painter = painterResource(Res.drawable.compose_multiplatform),
+        AsyncImage(
+            model = imageUrl,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()

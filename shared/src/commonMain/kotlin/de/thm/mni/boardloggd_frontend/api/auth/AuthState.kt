@@ -38,4 +38,8 @@ class AuthState(private val api: AuthApi) {
         runCatching { api.logout() }
         isLoggedIn = false
     }
+
+    fun onSessionExpired() {
+        isLoggedIn = false
+    }
 }

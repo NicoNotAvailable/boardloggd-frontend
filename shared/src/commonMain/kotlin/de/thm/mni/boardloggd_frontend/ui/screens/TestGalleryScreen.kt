@@ -110,11 +110,6 @@ fun TestGalleryScreen() {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Text("CollectionCard", style = MaterialTheme.typography.labelSmall)
         }
-        item {
-            CollectionCard(name = "Gauner Collection", onClick = { })
-        }
-        item {
-            CollectionCard(name = "Favoriten", onClick = { })
-        }
+
     }
 }
