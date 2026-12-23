@@ -19,4 +19,6 @@ class GameRepository(private val api: GameApi) {
     suspend fun getGamesByTags(tag: String): List<GameSummary> = api.searchGameByTags(tag)
 
     suspend fun getGamesByGenre(genre: String): List<GameSummary> = api.searchGameByGenre(genre)
+
+    suspend fun getFullGameDetail(id: String): FullGameDetail = api.findByIdFull(id)
 }

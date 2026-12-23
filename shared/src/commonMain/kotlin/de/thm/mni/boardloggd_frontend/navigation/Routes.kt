@@ -16,4 +16,5 @@ object Routes {
     const val COLLECTIONDETAIL = "collection_detail"
 
     const val GAMESEARCH = "game_search"
+    const val GAMEDETAIL = "game_detail"
 }

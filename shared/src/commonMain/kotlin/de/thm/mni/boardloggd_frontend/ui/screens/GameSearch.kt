@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +51,7 @@ import de.thm.mni.boardloggd_frontend.ui.components.ListedGameCardFromBGG
 import de.thm.mni.boardloggd_frontend.ui.components.SearchField
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 private const val SEARCH_DEBOUNCE_MS = 1000L
@@ -87,7 +89,6 @@ fun GameSearch(
     collections: CollectionRepository,
     games: GameRepository,
     users: UserRepository,
-    onGameClick: (SearchGameDetails) -> Unit = {},
     onOwnGameClick: (GameSummary) -> Unit = {},
 ) {
     var query by remember { mutableStateOf("") }
@@ -105,6 +106,7 @@ fun GameSearch(
     var isLoading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var optionsError by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
 
     val request = when {
         !filters.isEmpty -> GameRequest.Filter(filters)
@@ -159,6 +161,13 @@ fun GameSearch(
             error = e.toUserMessage()
         } finally {
             isLoading = false
+        }
+    }
+
+    fun handleBGGGameClick(game: SearchGameDetails) {
+        scope.launch {
+            val fetchedGame: GameSummary = games.findGameByBggId(game.bggId)
+            onOwnGameClick(fetchedGame)
         }
     }
 
@@ -302,7 +311,9 @@ fun GameSearch(
                                     when (item) {
                                         is GameListItem.FromBgg -> ListedGameCardFromBGG(
                                             game = item.game,
-                                            onGameClick = { onGameClick(item.game) },
+                                            onGameClick = {
+                                                handleBGGGameClick(item.game)
+                                            },
                                             modifier = cardModifier
                                         )
                                         is GameListItem.Internal -> ListedGameCard(

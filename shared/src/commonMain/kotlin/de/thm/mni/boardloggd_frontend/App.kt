@@ -54,10 +54,13 @@ import androidx.compose.runtime.*
 import de.thm.mni.boardloggd_frontend.api.ApiContainer
 import de.thm.mni.boardloggd_frontend.api.auth.AuthState
 import de.thm.mni.boardloggd_frontend.api.collection.CollectionData
+import de.thm.mni.boardloggd_frontend.api.game.GameSummary
 import de.thm.mni.boardloggd_frontend.api.user.UserRepository
+import de.thm.mni.boardloggd_frontend.domain.Game
 import de.thm.mni.boardloggd_frontend.ui.screens.CollectionDetail
 import de.thm.mni.boardloggd_frontend.ui.screens.CollectionOverview
 import de.thm.mni.boardloggd_frontend.ui.screens.EditProfileScreen
+import de.thm.mni.boardloggd_frontend.ui.screens.GameDetail
 import de.thm.mni.boardloggd_frontend.ui.screens.GameSearch
 import de.thm.mni.boardloggd_frontend.ui.screens.LoginScreen
 import de.thm.mni.boardloggd_frontend.ui.screens.ProfileScreen
@@ -85,6 +88,7 @@ private fun navItemsFor(route: String?): List<FrontPageItem> = when (route) {
 fun App() {
     val api = remember { ApiContainer() }
     var selectedCollection by remember { mutableStateOf<CollectionData?>(null) }
+    var selectedGame by remember { mutableStateOf<GameSummary?>(null) }
 
     LaunchedEffect(Unit) { api.authState.restoreSession() }
 
@@ -153,13 +157,26 @@ fun App() {
                             composable(Routes.DETAIL) {
                                 GameDetailScreen(onBack = { navController.popBackStack() })
                             }
+                            composable(Routes.GAMEDETAIL) {
+                                GameDetail(
+                                    auth = api.authState,
+                                    users = api.userRepository,
+                                    games = api.gameRepository,
+                                    collections = api.collectionRepository,
+                                    gameInternalId = selectedGame!!.id
+                                )
+                            }
                             composable(Routes.NEW_GAMES) { PlaceholderScreen("Neue Spiele") }
                             composable(Routes.GAMESEARCH) {
                                 GameSearch(
                                     auth = api.authState,
                                     games = api.gameRepository,
                                     users = api.userRepository,
-                                    collections = api.collectionRepository
+                                    collections = api.collectionRepository,
+                                    onOwnGameClick = { gameSummary ->
+                                        selectedGame = gameSummary
+                                        navController.navigate(Routes.GAMEDETAIL)
+                                    },
                                 )
                             }
                             composable(Routes.LOGIN) {

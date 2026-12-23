@@ -57,6 +57,20 @@ data class SearchGameDetails(
 )
 
 @Serializable
+data class FullGameDetail(
+    val id: String,
+    val name: String,
+    val imageUrl: String? = null,
+    val description: String,
+    val minPlayerCount: Int? = null,
+    val maxPlayerCount: Int? = null,
+    val publisher: String,
+    val genres: List<GenreData>,
+    val tags: List<TagData>,
+    val rating: Double? = null,
+)
+
+@Serializable
 data class TagData(
     val id: String,
     val name: String
